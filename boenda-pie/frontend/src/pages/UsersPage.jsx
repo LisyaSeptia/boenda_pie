@@ -22,8 +22,6 @@ import {
   User,
   Save,
   Loader2,
-  CheckCircle2,
-  AlertCircle,
   Lock,
   Sparkles,
   ChevronDown
@@ -76,49 +74,7 @@ const AvatarBadge = ({ name = '', size = 42 }) => {
   );
 };
 
-const FieldGroup = ({ label, hint, children }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-    <label style={{ fontSize: 11, fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-      {label}
-    </label>
-    <div style={{ position: 'relative' }}>{children}</div>
-    {hint && (
-      <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: '#b45309', fontWeight: 600 }}>
-        <AlertCircle style={{ width: 13, height: 13, flexShrink: 0 }} />
-        <span>{hint}</span>
-      </div>
-    )}
-  </div>
-);
 
-const LeftIcon = ({ icon: Icon, color = '#94a3b8' }) => (
-  <Icon
-    style={{
-      width: 16,
-      height: 16,
-      color,
-      position: 'absolute',
-      left: 14,
-      top: '50%',
-      transform: 'translateY(-50%)',
-      pointerEvents: 'none'
-    }}
-  />
-);
-
-const inputStyle = {
-  width: '100%',
-  background: '#f8fafc',
-  border: '1.5px solid #e2e8f0',
-  borderRadius: 14,
-  padding: '11px 14px 11px 40px',
-  color: '#1e293b',
-  fontSize: 13,
-  outline: 'none',
-  boxSizing: 'border-box',
-  fontWeight: 600,
-  transition: 'border-color 0.15s, background-color 0.15s'
-};
 
 // [BARU] Dropdown custom: pilihan aktif & hover berwarna kuning pastel (senada dengan tema Manajemen Pengguna)
 const FilterDropdown = ({ value, onChange, options, buttonClassName }) => {
@@ -169,6 +125,147 @@ const ROLE_OPTIONS = [
   { value: 'ADMIN', label: 'Admin' },
 ];
 
+// Helper validasi email spesifik & dinamis
+const getEmailValidationStatus = (email) => {
+  if (!email || !email.trim()) {
+    return {
+      isValid: false,
+      isInitial: true,
+      message: 'Contoh: lisya@gmail.com'
+    };
+  }
+
+  const clean = email.trim().toLowerCase();
+
+  // 1. Cek tanda @
+  if (!clean.includes('@')) {
+    return {
+      isValid: false,
+      message: `Tambahkan @ pada email · contoh: ${clean}@gmail.com`
+    };
+  }
+
+  const parts = clean.split('@');
+  if (parts.length > 2) {
+    return {
+      isValid: false,
+      message: 'Email hanya boleh memiliki 1 tanda @ · contoh: lisya@gmail.com'
+    };
+  }
+
+  const [localPart, domainPart] = parts;
+
+  // 2. Cek bagian nama sebelum @
+  if (!localPart) {
+    return {
+      isValid: false,
+      message: 'Isi nama sebelum tanda @ · contoh: lisya@gmail.com'
+    };
+  }
+
+  if (!/^[a-zA-Z0-9._%+-]+$/.test(localPart)) {
+    return {
+      isValid: false,
+      message: 'Nama sebelum @ hanya boleh huruf, angka, titik, atau tanda hubung'
+    };
+  }
+
+  // 3. Cek bagian domain setelah @
+  if (!domainPart) {
+    return {
+      isValid: false,
+      message: 'Tambahkan nama domain setelah @ · contoh: gmail.com'
+    };
+  }
+
+  if (!domainPart.includes('.')) {
+    return {
+      isValid: false,
+      message: `Tambahkan titik pada domain · contoh: ${localPart}@${domainPart}.com`
+    };
+  }
+
+  if (domainPart.endsWith('.')) {
+    return {
+      isValid: false,
+      message: 'Tambahkan ekstensi domain setelah titik · contoh: .com'
+    };
+  }
+
+  // 4. Deteksi typo & validasi domain penyedia populer (cth: gmail.co -> tidak valid)
+  if (domainPart.startsWith('gmail.')) {
+    if (domainPart !== 'gmail.com') {
+      return {
+        isValid: false,
+        message: 'Domain Gmail harus @gmail.com · contoh: lisya@gmail.com'
+      };
+    }
+  } else if (domainPart.startsWith('yahoo.')) {
+    if (domainPart !== 'yahoo.com' && domainPart !== 'yahoo.co.id') {
+      return {
+        isValid: false,
+        message: 'Domain Yahoo harus @yahoo.com atau @yahoo.co.id'
+      };
+    }
+  } else if (domainPart.startsWith('outlook.')) {
+    if (domainPart !== 'outlook.com') {
+      return {
+        isValid: false,
+        message: 'Domain Outlook harus @outlook.com · contoh: lisya@outlook.com'
+      };
+    }
+  } else if (domainPart.startsWith('hotmail.')) {
+    if (domainPart !== 'hotmail.com') {
+      return {
+        isValid: false,
+        message: 'Domain Hotmail harus @hotmail.com'
+      };
+    }
+  } else if (domainPart.startsWith('boendapie.')) {
+    if (domainPart !== 'boendapie.com') {
+      return {
+        isValid: false,
+        message: 'Domain Boenda Pie harus @boendapie.com'
+      };
+    }
+  }
+
+  // 5. Cek akhiran .co (sering typo dari .com atau lupa .id)
+  if (domainPart.endsWith('.co')) {
+    return {
+      isValid: false,
+      message: 'Akhiran .co tidak lengkap. Gunakan .com atau .co.id · contoh: lisya@gmail.com'
+    };
+  }
+
+  // 6. Validasi ekstensi TLD yang diakui
+  const allowedTlds = ['com', 'id', 'net', 'org', 'edu', 'gov', 'io', 'my.id', 'co.id', 'ac.id', 'web.id', 'sch.id', 'go.id'];
+  const domainParts = domainPart.split('.');
+  const tld1 = domainParts[domainParts.length - 1];
+  const tld2 = domainParts.length >= 2 ? `${domainParts[domainParts.length - 2]}.${tld1}` : '';
+
+  if (!allowedTlds.includes(tld1) && !allowedTlds.includes(tld2)) {
+    return {
+      isValid: false,
+      message: 'Ekstensi domain tidak valid (gunakan .com, .co.id, atau .id) · contoh: lisya@gmail.com'
+    };
+  }
+
+  // 7. Regex format email keseluruhan
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!emailRegex.test(clean)) {
+    return {
+      isValid: false,
+      message: 'Format email tidak valid · contoh: lisya@gmail.com'
+    };
+  }
+
+  return {
+    isValid: true,
+    message: '✓ Format email valid'
+  };
+};
+
 const UsersPage = () => {
   const { user: currentUser, isAdmin, updateUserData } = useAuth();
   const [users, setUsers] = useState(() => getCachedData('users') || []);
@@ -200,6 +297,7 @@ const UsersPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [emailTouched, setEmailTouched] = useState(false);
 
   if (!isAdmin) {
     return <Navigate to="/dashboard" replace />;
@@ -265,6 +363,7 @@ const UsersPage = () => {
       isActive: true
     });
     setShowPassword(false);
+    setEmailTouched(false);
     setModalMode('create');
   };
 
@@ -294,20 +393,56 @@ const UsersPage = () => {
     setModalMode(null);
     setActiveUser(null);
     setIsSubmitting(false);
+    setEmailTouched(false);
   };
 
   // Submit Tambah / Edit Pengguna
   const handleSubmitUser = async (e) => {
     e.preventDefault();
+    const missing = [];
+    if (!formData.name?.trim()) missing.push('Nama pengguna');
+    if (modalMode === 'create') {
+      if (!formData.username?.trim()) missing.push('Username');
+      if (!formData.email?.trim()) missing.push('Email');
+      if (!formData.password) missing.push('Password');
+    }
+
+    if (missing.length > 0) {
+      const msg = missing.length === 1
+        ? `${missing[0]} wajib diisi`
+        : missing.length === 2
+        ? `${missing[0]} dan ${missing[1]} wajib diisi`
+        : `${missing.slice(0, -1).join(', ')}, dan ${missing[missing.length - 1]} wajib diisi`;
+      showToast(msg, 'error');
+      return;
+    }
+
+    // Validasi format email dengan pesan spesifik per kesalahan
+    if (modalMode === 'create' && formData.email?.trim()) {
+      const emailStatus = getEmailValidationStatus(formData.email);
+      if (!emailStatus.isValid) {
+        showToast(emailStatus.message, 'error');
+        return;
+      }
+    }
+
+    if (modalMode === 'create' && formData.password) {
+      const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d).{6,}$/;
+      if (!passwordPattern.test(formData.password)) {
+        showToast('Password minimal 6 karakter dan mengandung huruf serta angka', 'error');
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
       if (modalMode === 'create') {
         const payload = {
           name: formData.name.trim(),
-          username: formData.username.trim(),
-          email: formData.email.trim(),
+          username: formData.username.trim().toLowerCase(),
+          email: formData.email.trim().toLowerCase(),
           password: formData.password,
-          role: formData.role,
+          role: formData.role || 'KASIR',
           isActive: true
         };
         await userService.create(payload);
@@ -346,8 +481,20 @@ const UsersPage = () => {
     e.preventDefault();
     const { newPassword, confirmPassword } = passwordForm;
 
-    if (!newPassword || newPassword.length < 6) {
-      return showToast('Password baru minimal 6 karakter', 'error');
+    const missing = [];
+    if (!newPassword) missing.push('Password baru');
+    if (!confirmPassword) missing.push('Konfirmasi password');
+
+    if (missing.length > 0) {
+      const msg = missing.length === 1
+        ? `${missing[0]} wajib diisi`
+        : `${missing[0]} dan ${missing[1]} wajib diisi`;
+      return showToast(msg, 'error');
+    }
+
+    const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d).{6,}$/;
+    if (!passwordPattern.test(newPassword)) {
+      return showToast('Password baru minimal 6 karakter dan mengandung huruf serta angka', 'error');
     }
     if (newPassword !== confirmPassword) {
       return showToast('Konfirmasi password tidak cocok', 'error');
@@ -539,6 +686,7 @@ const UsersPage = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Card 1: Total Pengguna (Kuning Pastel Utama) */}
         <div
+          className="hover-wobble"
           style={{
             background: 'linear-gradient(135deg, #fffbea 0%, #fcf0c0 100%)',
             padding: '18px 20px',
@@ -586,6 +734,7 @@ const UsersPage = () => {
 
         {/* Card 2: Total Kasir (Pink Pastel Lembut) */}
         <div
+          className="hover-wobble"
           style={{
             background: 'linear-gradient(135deg, #fff0f7 0%, #f8cee8 100%)',
             padding: '18px 20px',
@@ -633,6 +782,7 @@ const UsersPage = () => {
 
         {/* Card 3: Administrator (Biru Pastel Lembut) */}
         <div
+          className="hover-wobble"
           style={{
             background: 'linear-gradient(135deg, #e8f7ff 0%, #beeaff 100%)',
             padding: '18px 20px',
@@ -749,14 +899,14 @@ const UsersPage = () => {
                         <div className="flex items-center justify-center gap-2">
                           <button
                             onClick={() => handleOpenEdit(u)}
-                            className="p-1.5 text-pink-500 hover:text-pink-700 hover:bg-pink-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-[#ca8a04] hover:text-[#a16207] hover:bg-[#fef9c3] rounded-lg transition-colors cursor-pointer"
                             title="Edit Nama Pengguna"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleOpenPassword(u)}
-                            className="p-1.5 text-amber-600 hover:text-amber-800 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-sky-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg transition-colors cursor-pointer"
                             title="Ganti Password Akun"
                           >
                             <KeyRound className="w-4 h-4" />
@@ -791,8 +941,9 @@ const UsersPage = () => {
         isOpen={modalMode === 'create' || modalMode === 'edit'}
         onClose={closeModal}
         title={modalMode === 'create' ? 'Tambah Akun Baru' : 'Edit Pengguna'}
+        theme="yellow"
       >
-        <form onSubmit={handleSubmitUser} autoComplete="off" className="space-y-4 text-xs">
+        <form onSubmit={handleSubmitUser} noValidate autoComplete="off" className="space-y-4 text-xs">
           {/* Info akun yang sedang diedit */}
           {modalMode === 'edit' && activeUser && (
             <div
@@ -822,7 +973,6 @@ const UsersPage = () => {
               type="text"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="Contoh : Siti Rahayu"
               className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#f5d96b]"
             />
           </div>
@@ -837,7 +987,6 @@ const UsersPage = () => {
                 value={formData.username}
                 onChange={(e) => modalMode === 'create' && setFormData({ ...formData, username: e.target.value })}
                 disabled={modalMode === 'edit'}
-                placeholder="Contoh : sitir12"
                 className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#f5d96b] disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed"
               />
             </div>
@@ -859,10 +1008,32 @@ const UsersPage = () => {
               type="email"
               value={formData.email}
               onChange={(e) => modalMode === 'create' && setFormData({ ...formData, email: e.target.value })}
+              onFocus={() => modalMode === 'create' && setEmailTouched(true)}
               disabled={modalMode === 'edit'}
-              placeholder="Contoh : siti@boendapie.com"
               className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#f5d96b] disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed"
             />
+            {modalMode === 'create' && emailTouched && (() => {
+              const status = getEmailValidationStatus(formData.email);
+              if (status.isInitial) {
+                return (
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Contoh: lisya@gmail.com
+                  </p>
+                );
+              }
+              if (!status.isValid) {
+                return (
+                  <p className="mt-1 text-[11px] text-amber-600 font-medium">
+                    {status.message}
+                  </p>
+                );
+              }
+              return (
+                <p className="mt-1 text-[11px] text-emerald-600 font-semibold">
+                  {status.message}
+                </p>
+              );
+            })()}
           </div>
 
           {/* Password saat create akun */}
@@ -876,13 +1047,13 @@ const UsersPage = () => {
                   type={showPassword ? 'text' : 'password'}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  placeholder="Masukkan password awal..."
                   className="w-full bg-white border border-slate-200 rounded-xl py-1.5 pl-3 pr-10 focus:outline-none focus:border-[#f5d96b]"
                 />
                 <button
                   type="button"
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  className="no-transform absolute right-0 top-0 bottom-0 w-10 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"
                   tabIndex={-1}
                 >
                   {showPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -952,19 +1123,18 @@ const UsersPage = () => {
             </div>
           )}
 
-          {/* Tombol Aksi (sama seperti di Data Produk) */}
           <div className="pt-3 flex justify-end gap-2">
             <button
               type="button"
               onClick={closeModal}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl"
+              className="px-4 py-2 bg-[#fff4e7] hover:bg-[#ffe5c7] text-[#9a4a00] border border-[#ffdbb5] hover:border-[#f5a623] font-semibold rounded-xl active:scale-95 transition-all cursor-pointer shadow-xs"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 bg-[#fcf0c0] text-[#8a6000] border border-[#f5d96b] hover:bg-[#f9e88a] font-extrabold rounded-2xl shadow-xs"
+              className="px-4 py-2 bg-[#fcf0c0] text-[#8a6000] border border-[#f5d96b] hover:bg-[#f9e88a] font-extrabold rounded-2xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
             >
               {isSubmitting ? 'Memproses...' : modalMode === 'create' ? 'Buat Akun Baru' : 'Simpan Perubahan'}
             </button>
@@ -972,369 +1142,148 @@ const UsersPage = () => {
         </form>
       </Modal>
 
-      {/* MODAL: Ganti Password */}
-      {modalMode === 'password' && activeUser && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 100,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 16,
-            background: 'rgba(20, 10, 15, 0.45)',
-            overflowY: 'auto'
-          }}
-          onClick={closeModal}
-        >
-          <div
-            style={{
-              background: 'white',
-              borderRadius: 22,
-              width: '100%',
-              maxWidth: 400,
-              maxHeight: 'min(90vh, 560px)',
-              boxShadow: '0 20px 50px rgba(0,0,0,0.18)',
-              border: '1.5px solid #f5d96b',
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden'
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
+      {/* MODAL: Ganti Password (Gaya Seragam dengan Edit Pengguna) */}
+      <Modal
+        isOpen={modalMode === 'password' && !!activeUser}
+        onClose={closeModal}
+        title="Ganti Password Akun"
+        maxWidth="max-w-md"
+        theme="yellow"
+      >
+        {activeUser && (
+          <form onSubmit={handleSubmitPassword} noValidate autoComplete="off" className="space-y-4 text-xs">
+            {/* Info akun yang sedang diganti passwordnya */}
             <div
               style={{
-                padding: '20px 24px',
-                borderBottom: '1.5px solid #fffbea',
-                background: '#fffdf5',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between'
+                gap: 12,
+                padding: '10px 12px',
+                background: '#fffbea',
+                borderRadius: 14,
+                border: '1.5px solid #f5d96b'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div
-                  style={{
-                    width: 42,
-                    height: 42,
-                    borderRadius: 13,
-                    background: '#fffbea',
-                    border: '1.5px solid #f5d96b',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                >
-                  <KeyRound style={{ width: 20, height: 20, color: '#8a6000' }} />
-                </div>
-                <div>
-                  <h3 style={{ fontSize: 17, fontWeight: 900, color: '#3d2c1e', margin: 0 }}>
-                    Ganti Password Akun
-                  </h3>
-                  <p style={{ fontSize: 11, color: '#8a6000', margin: '2px 0 0', fontWeight: 600 }}>
-                    Akun: <strong>{activeUser.name}</strong> (@{activeUser.username})
-                  </p>
+              <AvatarBadge name={activeUser.name} size={38} />
+              <div>
+                <div style={{ fontWeight: 800, fontSize: 13, color: '#3d2c1e' }}>{activeUser.name}</div>
+                <div style={{ fontSize: 11, color: '#8a6000', fontWeight: 600 }}>
+                  @{activeUser.username} &bull; {activeUser.role}
                 </div>
               </div>
-
-              <button
-                type="button"
-                onClick={closeModal}
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 10,
-                  background: '#f8fafc',
-                  border: '1.5px solid #e2e8f0',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#94a3b8'
-                }}
-              >
-                <X style={{ width: 16, height: 16 }} />
-              </button>
             </div>
 
-            {/* Modal Form */}
-            <form onSubmit={handleSubmitPassword} style={{ padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <FieldGroup label="Password Baru (Minimal 6 Karakter)">
-                <LeftIcon icon={KeyRound} color="#8a6000" />
+            {/* Password Baru */}
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Password Baru (Minimal 6 Karakter)
+              </label>
+              <div className="relative">
                 <input
                   required
                   minLength={6}
                   type={showPassword ? 'text' : 'password'}
                   value={passwordForm.newPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                  style={{ ...inputStyle, paddingRight: 40 }}
-                  placeholder="Masukkan password baru..."
-                  onFocus={(e) => (e.target.style.borderColor = '#f5d96b')}
-                  onBlur={(e) => (e.target.style.borderColor = '#e2e8f0')}
+                  className="w-full bg-white border border-slate-200 rounded-xl py-1.5 pl-3 pr-10 focus:outline-none focus:border-[#f5d96b]"
                 />
                 <button
                   type="button"
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => setShowPassword(!showPassword)}
-                  style={{
-                    position: 'absolute',
-                    right: 12,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    color: '#94a3b8',
-                    padding: 4,
-                    display: 'flex'
-                  }}
+                  className="no-transform absolute right-0 top-0 bottom-0 w-10 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                  tabIndex={-1}
                 >
-                  {showPassword ? <Eye style={{ width: 16, height: 16 }} /> : <EyeOff style={{ width: 16, height: 16 }} />}
+                  {showPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 </button>
-              </FieldGroup>
+              </div>
+            </div>
 
-              <FieldGroup label="Konfirmasi Password Baru">
-                <LeftIcon icon={KeyRound} color="#8a6000" />
+            {/* Konfirmasi Password Baru */}
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Konfirmasi Password Baru
+              </label>
+              <div className="relative">
                 <input
                   required
                   type={showConfirmPassword ? 'text' : 'password'}
                   value={passwordForm.confirmPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                  style={{ ...inputStyle, paddingRight: 40 }}
-                  placeholder="Ketik ulang password baru..."
-                  onFocus={(e) => (e.target.style.borderColor = '#f5d96b')}
-                  onBlur={(e) => (e.target.style.borderColor = '#e2e8f0')}
+                  className="w-full bg-white border border-slate-200 rounded-xl py-1.5 pl-3 pr-10 focus:outline-none focus:border-[#f5d96b]"
                 />
                 <button
                   type="button"
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  style={{
-                    position: 'absolute',
-                    right: 12,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    color: '#94a3b8',
-                    padding: 4,
-                    display: 'flex'
-                  }}
+                  className="no-transform absolute right-0 top-0 bottom-0 w-10 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                  tabIndex={-1}
                 >
-                  {showConfirmPassword ? <Eye style={{ width: 16, height: 16 }} /> : <EyeOff style={{ width: 16, height: 16 }} />}
-                </button>
-              </FieldGroup>
-
-              {passwordForm.newPassword && passwordForm.confirmPassword && (
-                <div
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    color: passwordForm.newPassword === passwordForm.confirmPassword ? '#059669' : '#dc2626',
-                    padding: '8px 12px',
-                    background: passwordForm.newPassword === passwordForm.confirmPassword ? '#d1fae5' : '#fee2e2',
-                    borderRadius: 10,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6
-                  }}
-                >
-                  {passwordForm.newPassword === passwordForm.confirmPassword ? (
-                    <>
-                      <CheckCircle2 style={{ width: 14, height: 14 }} />
-                      <span>Password cocok dan siap disimpan</span>
-                    </>
-                  ) : (
-                    <>
-                      <AlertCircle style={{ width: 14, height: 14 }} />
-                      <span>Konfirmasi password belum cocok</span>
-                    </>
-                  )}
-                </div>
-              )}
-
-              <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  style={{
-                    flex: 1,
-                    padding: '12px',
-                    borderRadius: 14,
-                    background: '#f8fafc',
-                    border: '1.5px solid #e2e8f0',
-                    color: '#64748b',
-                    fontWeight: 700,
-                    fontSize: 13,
-                    cursor: 'pointer'
-                  }}
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  style={{
-                    flex: 2,
-                    padding: '12px',
-                    borderRadius: 14,
-                    background: 'linear-gradient(135deg, #fffbea 0%, #fcf0c0 100%)',
-                    border: '1.5px solid #f5d96b',
-                    color: '#8a6000',
-                    fontWeight: 800,
-                    fontSize: 13,
-                    cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                    opacity: isSubmitting ? 0.7 : 1,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 8,
-                    boxShadow: '0 4px 14px rgba(245, 217, 107, 0.25)'
-                  }}
-                >
-                  {isSubmitting ? (
-                    <span>Memperbarui...</span>
-                  ) : (
-                    <>
-                      <Save style={{ width: 16, height: 16 }} />
-                      <span>Simpan Password</span>
-                    </>
-                  )}
+                  {showConfirmPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL: Konfirmasi Hapus Akun */}
-      {deleteTarget && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 100,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 16,
-            background: 'rgba(20, 10, 15, 0.45)',
-            backdropFilter: 'blur(5px)'
-          }}
-          onClick={() => setDeleteTarget(null)}
-        >
-          <div
-            style={{
-              position: 'relative',
-              background: 'white',
-              borderRadius: 24,
-              width: '100%',
-              maxWidth: 400,
-              boxShadow: '0 24px 60px rgba(0,0,0,0.18)',
-              border: '1.5px solid #fecaca',
-              padding: 26,
-              textAlign: 'center'
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setDeleteTarget(null)}
-              style={{
-                position: 'absolute',
-                top: 14,
-                right: 14,
-                width: 32,
-                height: 32,
-                borderRadius: 10,
-                background: '#fff4e7',
-                border: '1px solid #ffdbb5',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#9a4a00'
-              }}
-              className="hover:bg-[#ffe5c7] active:scale-90 transition-all cursor-pointer"
-              title="Tutup (Esc)"
-              aria-label="Tutup"
-            >
-              <X style={{ width: 16, height: 16 }} />
-            </button>
-            <div
-              style={{
-                width: 58,
-                height: 58,
-                borderRadius: '50%',
-                background: '#fee2e2',
-                border: '2px solid #fca5a5',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 16px',
-                color: '#dc2626'
-              }}
-            >
-              <Trash2 style={{ width: 26, height: 26 }} />
             </div>
 
-            <h3 style={{ fontSize: 18, fontWeight: 900, color: '#1e293b', marginBottom: 6 }}>
-              Hapus Akun Pengguna?
-            </h3>
 
-            <div style={{ display: 'flex', justifyContent: 'center', margin: '14px 0' }}>
-              <AvatarBadge name={deleteTarget.name} size={48} />
+            {/* Tombol Aksi */}
+            <div className="pt-3 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={closeModal}
+                className="px-4 py-2 bg-[#fff4e7] hover:bg-[#ffe5c7] text-[#9a4a00] border border-[#ffdbb5] hover:border-[#f5a623] font-semibold rounded-xl active:scale-95 transition-all cursor-pointer shadow-xs"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="px-4 py-2 bg-[#fcf0c0] text-[#8a6000] border border-[#f5d96b] hover:bg-[#f9e88a] font-extrabold rounded-2xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
+              >
+                {isSubmitting ? 'Memproses...' : 'Simpan Password'}
+              </button>
             </div>
+          </form>
+        )}
+      </Modal>
 
-            <p style={{ fontSize: 13, color: '#64748b', marginBottom: 22, lineHeight: 1.5 }}>
-              Akun <strong style={{ color: '#1e293b' }}>{deleteTarget.name}</strong> (
-              <code style={{ background: '#f1f5f9', padding: '2px 6px', borderRadius: 6, fontSize: 12 }}>
-                @{deleteTarget.username}
-              </code>
-              ) akan dihapus secara permanen dari sistem.
+      {/* MODAL: Konfirmasi Hapus Akun (Gaya Seragam dengan Produk) */}
+      <Modal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        title="Konfirmasi Hapus Pengguna"
+        maxWidth="max-w-md"
+      >
+        {deleteTarget && (
+          <div>
+            <div className="flex items-center gap-3 p-3 bg-rose-50 border border-rose-200 rounded-xl mb-4">
+              <AvatarBadge name={deleteTarget.name} size={40} />
+              <div>
+                <div className="font-bold text-xs text-slate-800">{deleteTarget.name}</div>
+                <div className="text-[11px] text-slate-500 font-medium">@{deleteTarget.username} &bull; {deleteTarget.role}</div>
+              </div>
+            </div>
+            <p className="text-xs text-slate-600 mb-4">
+              Apakah Anda yakin ingin menghapus akun ini secara permanen dari sistem? Tindakan ini tidak dapat dibatalkan.
             </p>
-
-            <div style={{ display: 'flex', gap: 10 }}>
+            <div className="flex justify-end gap-3 text-xs">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                style={{
-                  flex: 1,
-                  padding: '11px',
-                  borderRadius: 14,
-                  background: '#f8fafc',
-                  border: '1.5px solid #e2e8f0',
-                  color: '#64748b',
-                  fontWeight: 700,
-                  fontSize: 13,
-                  cursor: 'pointer'
-                }}
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl active:scale-95 transition-all cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleDeleteUser}
-                style={{
-                  flex: 1,
-                  padding: '11px',
-                  borderRadius: 14,
-                  background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
-                  border: 'none',
-                  color: 'white',
-                  fontWeight: 800,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                  boxShadow: '0 4px 14px rgba(220,38,38,0.35)'
-                }}
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
               >
-                Ya, Hapus
+                Hapus Permanen
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }

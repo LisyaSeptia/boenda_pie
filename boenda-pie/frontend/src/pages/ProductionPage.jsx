@@ -91,7 +91,7 @@ const ProductionPage = () => {
 
   // Production Form State
   const [productId, setProductId] = useState('');
-  const [quantity, setQuantity] = useState('50');
+  const [quantity, setQuantity] = useState('');
   const [materialsUsed, setMaterialsUsed] = useState([]);
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -136,7 +136,7 @@ const ProductionPage = () => {
   const handleOpenModal = () => {
     setEditProductionId(null);
     setProductId(products.length > 0 ? products[0]._id : '');
-    setQuantity('1');
+    setQuantity('');
     setNotes('');
     setMaterialsUsed([]); // mulai kosong, user tambah manual
     setIsModalOpen(true);
@@ -198,8 +198,24 @@ const ProductionPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!productId || !quantity || materialsUsed.length === 0) {
-      showToast('Pilih produk, jumlah produksi, dan minimal 1 bahan baku', 'error');
+    const missing = [];
+    if (!productId) missing.push('Produk yang dihasilkan');
+    if (!quantity || Number(quantity) <= 0) missing.push('Jumlah produksi');
+    if (materialsUsed.length === 0) missing.push('Rincian bahan yang digunakan');
+
+    if (missing.length > 0) {
+      const msg = missing.length === 1
+        ? `${missing[0]} wajib diisi`
+        : missing.length === 2
+        ? `${missing[0]} dan ${missing[1]} wajib diisi`
+        : `${missing.slice(0, -1).join(', ')}, dan ${missing[missing.length - 1]} wajib diisi`;
+      showToast(msg, 'error');
+      return;
+    }
+
+    const hasInvalidMaterial = materialsUsed.some((m) => !m.materialId || (Number(m.quantity) || 0) <= 0);
+    if (hasInvalidMaterial) {
+      showToast('Seluruh bahan baku yang dipilih harus memiliki jumlah pemakaian yang valid (> 0)', 'error');
       return;
     }
 
@@ -207,13 +223,13 @@ const ProductionPage = () => {
     try {
       const payload = {
         productId,
-        quantity: Number(quantity),
+        quantity: prodQty,
         materialsUsed: materialsUsed.map((m) => ({
           materialId: m.materialId,
-          quantity: Number(m.quantity),
+          quantity: Number(m.quantity) || 0,
           usedUnit: m.usedUnit
         })),
-        notes
+        notes: (notes || '').trim()
       };
 
       if (editProductionId) {
@@ -223,6 +239,9 @@ const ProductionPage = () => {
       const res = await productionService.create(payload);
       if (res.success) {
         showToast('Proses produksi berhasil dicatat! Stok produk bertambah & bahan baku telah dikurangi.');
+        setQuantity('');
+        setNotes('');
+        setMaterialsUsed([]);
         setIsModalOpen(false);
         fetchInitialData();
       }
@@ -340,7 +359,7 @@ const ProductionPage = () => {
                         </button>
                         <button
                           onClick={() => handleOpenEditModal(prod)}
-                          className="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors inline-flex items-center justify-center font-bold"
+                          className="p-1.5 text-[#db2777] hover:text-[#be185d] hover:bg-pink-100/60 rounded-lg transition-colors inline-flex items-center justify-center font-bold cursor-pointer"
                           title="Edit Produksi"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -368,16 +387,18 @@ const ProductionPage = () => {
         onClose={() => setIsModalOpen(false)}
         title={editProductionId ? "Edit Produksi" : "Form Input Produksi"}
         maxWidth="max-w-2xl"
+        theme="pink"
       >
-        <form onSubmit={handleSubmit} className="space-y-5 text-xs">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5 text-xs">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Pilih Produk Dihasilkan</label>
-              {/* [DIUBAH] <select> diganti dropdown custom biru muda */}
+              {/* Dropdown custom pink pastel */}
               <FilterDropdown
                 value={productId}
                 onChange={setProductId}
                 options={productOptions}
+                buttonClassName="w-full text-left bg-white border border-[#f8cee8] rounded-xl py-2 px-3 text-xs focus:outline-none focus:border-[#f0a3d0] font-semibold text-slate-700 flex justify-between items-center gap-2"
               />
             </div>
 
@@ -389,23 +410,22 @@ const ProductionPage = () => {
                 required
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                placeholder="Misal: 100"
-                className="w-full bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:border-[#f0a3d0] font-bold"
+                className="w-full bg-white border border-[#f8cee8] rounded-xl py-2 px-3 focus:outline-none focus:border-[#f0a3d0] text-slate-700"
               />
             </div>
           </div>
 
           {/* Dynamic Materials Usage */}
-          <div className="bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+          <div className="bg-[#fff9fc] p-4 rounded-2xl border border-[#f8cee8] space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-bold text-slate-800 flex items-center gap-2">
-                <Wheat className="w-4 h-4 text-amber-600" />
+                <Wheat className="w-4 h-4 text-[#a0336e]" />
                 Rincian Bahan &amp; Kemasan yang Digunakan
               </span>
               <button
                 type="button"
                 onClick={handleAddMaterialRow}
-                className="px-2.5 py-1 bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold text-[11px] rounded-lg transition-colors flex items-center gap-1"
+                className="px-2.5 py-1 bg-[#fce7f3] hover:bg-[#fbcfe8] text-[#9d174d] font-bold text-[11px] rounded-lg transition-colors flex items-center gap-1 border border-[#f472b6]/40"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Tambah Bahan
@@ -414,7 +434,7 @@ const ProductionPage = () => {
 
             {materialsUsed.length === 0 && (
               <div className="flex flex-col items-center justify-center py-5 text-slate-400 gap-1.5">
-                <Wheat className="w-8 h-8 text-slate-300" />
+                <Wheat className="w-8 h-8 text-[#f8cee8]" />
                 <p className="text-xs font-semibold">Belum ada bahan ditambahkan</p>
                 <p className="text-[11px]">Klik "+ Tambah Bahan" untuk mulai memasukkan bahan baku</p>
               </div>
@@ -426,8 +446,8 @@ const ProductionPage = () => {
               const canChooseUnit = compatibleUnits.length > 1;
               const unitOptions = compatibleUnits.map((u) => ({ value: u, label: u }));
               return (
-                <div key={idx} className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-                  {/* [DIUBAH] Pilih bahan: dropdown custom biru muda */}
+                <div key={idx} className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-[#f8cee8]">
+                  {/* Pilih bahan: dropdown custom pink pastel */}
                   <FilterDropdown
                     className="flex-1 min-w-0"
                     value={row.materialId}
@@ -444,16 +464,16 @@ const ProductionPage = () => {
                       required
                       value={row.quantity}
                       onChange={(e) => handleMaterialChange(idx, 'quantity', e.target.value)}
-                      className="w-20 border border-slate-200 rounded-lg py-1 px-2 text-center text-xs font-bold focus:outline-none focus:border-amber-300"
+                      className="w-20 border border-[#f8cee8] rounded-lg py-1 px-2 text-center text-xs focus:outline-none focus:border-[#f0a3d0] text-slate-700"
                     />
                     {canChooseUnit ? (
-                      /* [DIUBAH] Pilih satuan: dropdown custom biru muda (Kilogram/Gram atau Mililiter/Liter) */
+                      /* Pilih satuan: dropdown custom pink pastel */
                       <FilterDropdown
                         value={row.usedUnit || normalizeUnit(selectedMat?.unit || '')}
                         onChange={(val) => handleMaterialChange(idx, 'usedUnit', val)}
                         options={unitOptions}
                         listClassName="min-w-full w-max right-0"
-                        buttonClassName="border border-amber-200 bg-amber-50 text-amber-800 rounded-lg py-1 px-2 text-[11px] font-bold focus:outline-none focus:border-amber-400 cursor-pointer flex items-center gap-1"
+                        buttonClassName="border border-[#f8cee8] bg-[#fff5f9] text-[#a0336e] rounded-lg py-1 px-2 text-[11px] font-bold focus:outline-none focus:border-[#f0a3d0] cursor-pointer flex items-center gap-1"
                       />
                     ) : (
                       <span className="text-[11px] text-slate-500 font-semibold min-w-[32px]">
@@ -477,13 +497,14 @@ const ProductionPage = () => {
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Catatan Produksi (Opsional)</label>
+            <label className="block font-semibold text-slate-700 mb-1">
+              Catatan Produksi <span className="text-slate-400 font-normal">(opsional)</span>
+            </label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Contoh: Produksi batch pagi untuk pesanan acara..."
-              className="w-full bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:border-[#f0a3d0]"
+              className="w-full bg-white border border-[#f8cee8] rounded-xl py-2 px-3 focus:outline-none focus:border-[#f0a3d0] text-slate-700"
             />
           </div>
 
@@ -491,14 +512,14 @@ const ProductionPage = () => {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl"
+              className="px-4 py-2 bg-[#fff2ee] hover:bg-[#ffddd3] text-[#c04428] border border-[#ffc8b0] hover:border-[#f0905e] font-semibold rounded-xl active:scale-95 transition-all cursor-pointer shadow-xs"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl shadow-xs"
+              className="px-5 py-2 bg-[#f8cee8] text-[#a0336e] border border-[#f0a3d0] hover:bg-[#f0a3d0] hover:text-white font-extrabold rounded-2xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
             >
               {isSubmitting ? 'Memproses...' : 'Proses & Simpan Produksi'}
             </button>
@@ -542,8 +563,9 @@ const ProductionPage = () => {
 
             <div className="pt-2 flex justify-end">
               <button
+                type="button"
                 onClick={() => setDetailProduction(null)}
-                className="px-4 py-2 bg-slate-800 text-white font-semibold rounded-xl"
+                className="px-4 py-2 bg-[#f8cee8] hover:bg-[#f3b5db] text-[#a0336e] border border-[#f0a3d0] font-bold rounded-xl transition-colors cursor-pointer"
               >
                 Tutup
               </button>
@@ -567,7 +589,7 @@ const ProductionPage = () => {
           <button
             type="button"
             onClick={() => setDeleteId(null)}
-            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-colors"
+            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl active:scale-95 transition-all cursor-pointer"
             disabled={isSubmitting}
           >
             Batal

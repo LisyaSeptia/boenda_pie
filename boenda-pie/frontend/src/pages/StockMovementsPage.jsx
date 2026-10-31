@@ -98,7 +98,7 @@ const StockMovementsPage = () => {
   const [itemsList, setItemsList] = useState([]);
   const [selectedItemId, setSelectedItemId] = useState('');
   const [adjustmentType, setAdjustmentType] = useState('IN');
-  const [quantity, setQuantity] = useState('10');
+  const [quantity, setQuantity] = useState('');
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -157,8 +157,19 @@ const StockMovementsPage = () => {
 
   const handleAdjustSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedItemId || !quantity) {
-      showToast('Pilih item dan jumlah penyesuaian', 'error');
+    const missing = [];
+    if (!selectedItemId) missing.push('Item yang disesuaikan');
+    const numQty = quantity === '' || quantity === null || quantity === undefined ? 0 : Number(quantity);
+    if (!quantity || numQty <= 0) missing.push('Jumlah nilai');
+    if (!notes?.trim()) missing.push('Alasan penyesuaian');
+
+    if (missing.length > 0) {
+      const msg = missing.length === 1
+        ? `${missing[0]} wajib diisi`
+        : missing.length === 2
+        ? `${missing[0]} dan ${missing[1]} wajib diisi`
+        : `${missing.slice(0, -1).join(', ')}, dan ${missing[missing.length - 1]} wajib diisi`;
+      showToast(msg, 'error');
       return;
     }
 
@@ -168,11 +179,13 @@ const StockMovementsPage = () => {
         itemType: adjItemType,
         itemId: selectedItemId,
         adjustmentType,
-        quantity: Number(quantity),
-        notes
+        quantity: numQty,
+        notes: (notes || '').trim()
       });
       if (res.success) {
         showToast('Penyesuaian stok berhasil disimpan');
+        setQuantity('');
+        setNotes('');
         setIsModalOpen(false);
         fetchMovements();
       }
@@ -206,7 +219,11 @@ const StockMovementsPage = () => {
         </div>
 
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => {
+            setQuantity('');
+            setNotes('');
+            setIsModalOpen(true);
+          }}
           className="px-4 py-2.5 bg-[#fcf0c0] text-[#8a6000] border border-[#f5d96b] hover:bg-[#f9e88a] font-extrabold text-xs rounded-2xl shadow-xs transition-all flex items-center gap-2 cursor-pointer active:scale-95"
         >
           <Plus className="w-4 h-4" />
@@ -324,8 +341,9 @@ const StockMovementsPage = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Form Penyesuaian Stok Manual (Adjustment)"
+        theme="yellow"
       >
-        <form onSubmit={handleAdjustSubmit} className="space-y-4 text-xs">
+        <form onSubmit={handleAdjustSubmit} noValidate className="space-y-4 text-xs">
           <div>
             <label className="block font-semibold text-slate-700 mb-1">Target Kategori Item</label>
             <div className="flex gap-4">
@@ -384,7 +402,7 @@ const StockMovementsPage = () => {
                 required
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:border-amber-500 font-extrabold"
+                className="w-full bg-white border border-[#fcf0c0] rounded-xl py-2 px-3 focus:outline-none focus:border-[#f5d96b] text-slate-700"
               />
             </div>
           </div>
@@ -396,8 +414,7 @@ const StockMovementsPage = () => {
               required
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Contoh: Pembelian bahan tambahan / barang rusak saat handling..."
-              className="w-full bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:border-amber-500"
+              className="w-full bg-white border border-[#fcf0c0] rounded-xl py-2 px-3 focus:outline-none focus:border-[#f5d96b] text-slate-700 resize-none"
             />
           </div>
 
@@ -405,14 +422,14 @@ const StockMovementsPage = () => {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl"
+              className="px-4 py-2 bg-[#fff4e7] hover:bg-[#ffe5c7] text-[#9a4a00] border border-[#ffdbb5] hover:border-[#f5a623] font-semibold rounded-xl active:scale-95 transition-all cursor-pointer shadow-xs"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl shadow-xs"
+              className="px-4 py-2 bg-[#fcf0c0] text-[#8a6000] border border-[#f5d96b] hover:bg-[#f9e88a] font-extrabold rounded-2xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
             >
               {isSubmitting ? 'Memproses...' : 'Simpan Adjustment'}
             </button>

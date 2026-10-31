@@ -420,7 +420,7 @@ const ReportsPage = () => {
           {/* Summary Metric Cards - 4 Kotak */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* 1. Total Omset */}
-            <div style={{
+            <div className="hover-wobble" style={{
               background: 'linear-gradient(135deg, #e8f7ff 0%, #beeaff 100%)',
               padding: '18px 20px', borderRadius: 20,
               border: '1.5px solid #7dcef5',
@@ -437,7 +437,7 @@ const ReportsPage = () => {
             </div>
 
             {/* 2. Total Transaksi */}
-            <div style={{
+            <div className="hover-wobble" style={{
               background: 'linear-gradient(135deg, #fffbea 0%, #fcf0c0 100%)',
               padding: '18px 20px', borderRadius: 20,
               border: '1.5px solid #f5d96b',
@@ -454,7 +454,7 @@ const ReportsPage = () => {
             </div>
 
             {/* 3. Total Pie Terjual */}
-            <div style={{
+            <div className="hover-wobble" style={{
               background: 'linear-gradient(135deg, #fff0f7 0%, #f8cee8 100%)',
               padding: '18px 20px', borderRadius: 20,
               border: '1.5px solid #f0a3d0',
@@ -478,7 +478,7 @@ const ReportsPage = () => {
             </div>
 
             {/* 4. Total Jus Terjual */}
-            <div style={{
+            <div className="hover-wobble" style={{
               background: 'linear-gradient(135deg, #ecfdf5 0%, #a7f3d0 100%)',
               padding: '18px 20px', borderRadius: 20,
               border: '1.5px solid #6ee7b7',

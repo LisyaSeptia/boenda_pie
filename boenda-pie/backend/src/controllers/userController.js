@@ -10,9 +10,34 @@ const getUsers = async (req, res, next) => {
   }
 };
 
+const validateEmailFormat = (email) => {
+  if (!email || typeof email !== 'string') return false;
+  const clean = email.trim().toLowerCase();
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!emailRegex.test(clean)) return false;
+
+  const [, domain] = clean.split('@');
+  if (!domain) return false;
+  if (domain.startsWith('gmail.') && domain !== 'gmail.com') return false;
+  if (domain.startsWith('yahoo.') && domain !== 'yahoo.com' && domain !== 'yahoo.co.id') return false;
+  if (domain.startsWith('outlook.') && domain !== 'outlook.com') return false;
+  if (domain.startsWith('hotmail.') && domain !== 'hotmail.com') return false;
+  if (domain.startsWith('boendapie.') && domain !== 'boendapie.com') return false;
+  if (domain.endsWith('.co')) return false;
+
+  const parts = domain.split('.');
+  const tld1 = parts[parts.length - 1];
+  const tld2 = parts.length >= 2 ? `${parts[parts.length - 2]}.${tld1}` : '';
+  const allowed = ['com', 'id', 'net', 'org', 'edu', 'gov', 'io', 'my.id', 'co.id', 'ac.id', 'web.id', 'sch.id', 'go.id'];
+  return allowed.includes(tld1) || allowed.includes(tld2);
+};
+
 const createUser = async (req, res, next) => {
   try {
     const { name, username, email, password, role, isActive } = req.body;
+    if (!validateEmailFormat(email)) {
+      return errorResponse(res, 400, 'Format email tidak valid atau domain tidak diizinkan. Contoh: lisya@gmail.com');
+    }
     const userExists = await User.findOne({ $or: [{ email }, { username }] });
     if (userExists) {
       return errorResponse(res, 400, 'Username atau Email sudah terdaftar');

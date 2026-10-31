@@ -233,14 +233,48 @@ const MaterialsPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.code || !formData.unit) {
-      showToast('Kode, Nama bahan, dan Satuan wajib diisi', 'error');
+    const missing = [];
+    if (!formData.code?.trim()) missing.push('Kode bahan');
+    if (!formData.name?.trim()) missing.push('Nama bahan');
+    if (!formData.unit?.trim()) missing.push('Satuan');
+    if (!formData.category?.trim()) missing.push('Kategori');
+    if (formData.stock === '' || formData.stock === null || formData.stock === undefined) missing.push('Stok saat ini');
+    if (formData.minStock === '' || formData.minStock === null || formData.minStock === undefined) missing.push('Stok minimum');
+
+    if (missing.length > 0) {
+      const msg = missing.length === 1
+        ? `${missing[0]} wajib diisi`
+        : missing.length === 2
+        ? `${missing[0]} dan ${missing[1]} wajib diisi`
+        : `${missing.slice(0, -1).join(', ')}, dan ${missing[missing.length - 1]} wajib diisi`;
+      showToast(msg, 'error');
+      return;
+    }
+
+    if (Number(formData.stock) < 0) {
+      showToast('Stok tidak boleh bernilai negatif', 'error');
+      return;
+    }
+    if (Number(formData.minStock) < 0) {
+      showToast('Stok minimum alert tidak boleh bernilai negatif', 'error');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const payload = { ...formData, expiryDate: formData.expiryDate || null };
+      const numStock = Number(formData.stock) || 0;
+      const numMinStock = Number(formData.minStock) || 0;
+
+      const payload = {
+        ...formData,
+        code: formData.code.trim().toUpperCase(),
+        name: formData.name.trim(),
+        unit: formData.unit.trim(),
+        stock: numStock,
+        minStock: numMinStock,
+        expiryDate: formData.expiryDate || null
+      };
+
       if (editMaterial) {
         await materialService.update(editMaterial._id, payload);
         showToast('Data bahan berhasil diperbarui');
@@ -543,8 +577,9 @@ const MaterialsPage = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={editMaterial ? 'Edit Data Bahan' : 'Tambah Data Bahan Baru'}
+        theme="blue"
       >
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Kode Bahan</label>
@@ -553,7 +588,7 @@ const MaterialsPage = () => {
                 disabled={!!editMaterial}
                 value={formData.code}
                 onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5] uppercase font-bold"
+                className="w-full bg-[#f0f9ff] border border-[#beeaff] rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5] uppercase font-bold text-[#1a6fa0]"
               />
             </div>
             <div className="relative">
@@ -564,7 +599,7 @@ const MaterialsPage = () => {
                   setIsUnitDropdownOpen(!isUnitDropdownOpen);
                   setIsCategoryDropdownOpen(false); // [BARU] tutup dropdown Kategori
                 }}
-                className="w-full text-left bg-white border border-[#beeaff] rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5] flex justify-between items-center"
+                className="w-full text-left bg-white border border-[#beeaff] rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5] flex justify-between items-center text-slate-700"
               >
                 <span>{formatUnit(formData.unit)}</span>
                 <ChevronDown className="w-4 h-4 text-[#1a6fa0]" />
@@ -595,7 +630,7 @@ const MaterialsPage = () => {
                   setIsCategoryDropdownOpen(!isCategoryDropdownOpen);
                   setIsUnitDropdownOpen(false); // tutup dropdown Satuan
                 }}
-                className="w-full text-left bg-white border border-[#beeaff] rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5] flex justify-between items-center"
+                className="w-full text-left bg-white border border-[#beeaff] rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5] flex justify-between items-center text-slate-700"
               >
                 <span>{formData.category}</span>
                 <ChevronDown className="w-4 h-4 text-[#1a6fa0]" />
@@ -625,8 +660,7 @@ const MaterialsPage = () => {
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder={formData.category === 'Bahan Kemasan' ? "Contoh: Box/Kardus Pie" : "Contoh: Terigu Kunci Biru"}
-                className="w-full bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5]"
+                className="w-full bg-white border border-[#beeaff] rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5] text-slate-700"
               />
             </div>
           </div>
@@ -641,8 +675,7 @@ const MaterialsPage = () => {
                 required
                 value={formData.stock}
                 onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
-                placeholder="10"
-                className="w-full bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5]"
+                className="w-full bg-white border border-[#beeaff] rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5] text-slate-700"
               />
             </div>
             <div>
@@ -654,8 +687,7 @@ const MaterialsPage = () => {
                 required
                 value={formData.minStock}
                 onChange={(e) => setFormData({ ...formData, minStock: e.target.value })}
-                placeholder="2"
-                className="w-full bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5]"
+                className="w-full bg-white border border-[#beeaff] rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5] text-slate-700"
               />
             </div>
           </div>
@@ -669,7 +701,7 @@ const MaterialsPage = () => {
               type="date"
               value={formData.expiryDate}
               onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
-              className="w-full bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:border-rose-300 text-slate-700"
+              className="w-full bg-white border border-[#beeaff] rounded-xl py-2 px-3 focus:outline-none focus:border-[#7dcef5] text-slate-700"
             />
             {formData.expiryDate && (() => {
               const d = getDaysUntilExpiry(formData.expiryDate);
@@ -686,14 +718,14 @@ const MaterialsPage = () => {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl"
+              className="px-4 py-2 bg-[#eef0ff] hover:bg-[#dde0ff] text-[#4850a8] border border-[#c5caff] hover:border-[#8f97f5] font-semibold rounded-xl active:scale-95 transition-all cursor-pointer shadow-xs"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 bg-[#beeaff] text-[#1a6fa0] border border-[#7dcef5] hover:bg-[#7dcef5] font-extrabold rounded-2xl shadow-xs"
+              className="px-4 py-2 bg-[#beeaff] text-[#1a6fa0] border border-[#7dcef5] hover:bg-[#7dcef5] font-extrabold rounded-2xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
             >
               {isSubmitting ? 'Memproses...' : 'Simpan Data'}
             </button>
@@ -713,14 +745,16 @@ const MaterialsPage = () => {
         </p>
         <div className="flex justify-end gap-3 text-xs">
           <button
+            type="button"
             onClick={() => setDeleteId(null)}
-            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl"
+            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl active:scale-95 transition-all cursor-pointer"
           >
             Batal
           </button>
           <button
+            type="button"
             onClick={handleDelete}
-            className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-xs"
+            className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
           >
             Hapus Permanen
           </button>

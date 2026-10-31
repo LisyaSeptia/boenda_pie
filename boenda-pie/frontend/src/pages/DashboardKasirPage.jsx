@@ -50,7 +50,7 @@ const DashboardKasirPage = () => {
           <h2 style={{ fontSize: 22, fontWeight: 900, color: '#3d2c1e', margin: '0 0 4px' }}>Halo, {user?.name || user?.username}!</h2>
           <p style={{ fontSize: 12, color: '#6b5748', margin: 0 }}>Siap memproses pesanan pie pelanggan Boenda Pie Purwokerto.</p>
         </div>
-        <Link to="/pos" style={{
+        <Link to="/pos" className="hover-wobble cursor-pointer" style={{
           display: 'flex', alignItems: 'center', gap: 8, padding: '10px 22px',
           background: 'white', borderRadius: 14, fontWeight: 800, fontSize: 13,
           color: '#a0336e', border: '1.5px solid #f8cee8', textDecoration: 'none',
@@ -63,7 +63,7 @@ const DashboardKasirPage = () => {
 
       {/* Summary Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
-        <div style={{ background: 'linear-gradient(135deg, #fffbea 0%, #fcf0c0 100%)', padding: '18px 20px', borderRadius: 20, border: '1.5px solid #f5d96b', boxShadow: '0 2px 12px rgba(252,240,192,0.35)', display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div className="hover-wobble" style={{ background: 'linear-gradient(135deg, #fffbea 0%, #fcf0c0 100%)', padding: '18px 20px', borderRadius: 20, border: '1.5px solid #f5d96b', boxShadow: '0 2px 12px rgba(252,240,192,0.35)', display: 'flex', alignItems: 'center', gap: 16 }}>
           <div style={{ width: 48, height: 48, borderRadius: 14, background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 2px 8px rgba(245,217,107,0.3)' }}>
             <Receipt style={{ width: 22, height: 22, color: '#8a6000' }} />
           </div>
@@ -73,7 +73,7 @@ const DashboardKasirPage = () => {
           </div>
         </div>
 
-        <div style={{ background: 'linear-gradient(135deg, #e8f7ff 0%, #beeaff 100%)', padding: '18px 20px', borderRadius: 20, border: '1.5px solid #7dcef5', boxShadow: '0 2px 12px rgba(190,234,255,0.35)', display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div className="hover-wobble" style={{ background: 'linear-gradient(135deg, #e8f7ff 0%, #beeaff 100%)', padding: '18px 20px', borderRadius: 20, border: '1.5px solid #7dcef5', boxShadow: '0 2px 12px rgba(190,234,255,0.35)', display: 'flex', alignItems: 'center', gap: 16 }}>
           <div style={{ width: 48, height: 48, borderRadius: 14, background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 2px 8px rgba(125,206,245,0.3)' }}>
             <CheckCircle2 style={{ width: 22, height: 22, color: '#1a6fa0' }} />
           </div>
@@ -88,7 +88,7 @@ const DashboardKasirPage = () => {
       <div style={{ background: 'white', borderRadius: 20, border: '1.5px solid #f8cee8', padding: '18px 20px', boxShadow: '0 2px 12px rgba(248,206,232,0.12)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 12, borderBottom: '1.5px solid #fff4f7', marginBottom: 16 }}>
           <h3 style={{ fontWeight: 800, color: '#3d2c1e', fontSize: 14, margin: 0 }}>Riwayat Transaksi Terakhir</h3>
-          <Link to="/transactions" style={{ fontSize: 11, fontWeight: 700, color: '#a0336e', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none' }}>
+          <Link to="/transactions" className="hover-nudge cursor-pointer" style={{ fontSize: 11, fontWeight: 700, color: '#a0336e', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none' }}>
             Lihat Semua <ArrowRight style={{ width: 13, height: 13 }} />
           </Link>
         </div>

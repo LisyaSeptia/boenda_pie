@@ -97,9 +97,9 @@ const ReceiptModal = ({ isOpen, onClose, transaction }) => {
     ctx.font = '10px Arial';
     ctx.fillStyle = '#888';
     ctx.fillText('Telp/WA: 08986659534', W / 2, y + 12);
-    y += 20;
+    y += 15;
 
-    dashedLine(y); y += 16;
+    dashedLine(y); y += 12;
 
     // ---- Meta ----
     ctx.textAlign = 'left';
@@ -283,7 +283,6 @@ BOENDA PIE PURWOKERTO
 Sokawera, Berkoh, Kec. Purwokerto Sel., Kabupaten Banyumas, Jawa Tengah
 Telp/WA: 08986659534
 ═══════════════════════
-
 No. Invoice: ${transaction.invoiceNumber || '-'}
 Waktu: ${formatIdDate(transaction.date || transaction.createdAt)}
 Kasir: ${transaction.cashierName || 'Kasir'}
@@ -351,9 +350,9 @@ Pie krispi khas Purwokerto favorit keluarga.`;
             }
             .receipt-header {
               text-align: center;
-              padding-bottom: 10px;
+              padding-bottom: 3px;
               border-bottom: 2px dashed #ccc;
-              margin-bottom: 10px;
+              margin-bottom: 4px;
             }
             .receipt-header .store-icon {
               font-size: 22px;
@@ -374,9 +373,9 @@ Pie krispi khas Purwokerto favorit keluarga.`;
               font-family: Arial, sans-serif;
             }
             .receipt-meta {
-              padding: 8px 0;
+              padding: 2px 0 6px 0;
               border-bottom: 1px dashed #ccc;
-              margin-bottom: 8px;
+              margin-bottom: 6px;
             }
             .meta-row {
               display: flex;
@@ -521,16 +520,16 @@ Pie krispi khas Purwokerto favorit keluarga.`;
           </div>
 
           {/* Visible Preview inside Modal */}
-          <div className="text-center pb-3 border-b border-dashed border-pink-300">
-            <div className="flex justify-center mb-2">
-              <img src="/mascot_pie_hd.png" alt="Mascot Boenda Pie" className="h-12 w-auto object-contain" />
+          <div className="text-center pb-1.5 border-b border-dashed border-pink-300">
+            <div className="flex justify-center mb-1.5">
+              <img src="/mascot_pie_hd.png" alt="Mascot Boenda Pie" className="h-11 w-auto object-contain" />
             </div>
             <h2 className="text-sm font-bold text-pink-900 font-sans tracking-wide">BOENDA PIE PURWOKERTO</h2>
             <p className="text-[11px] text-pink-700 font-sans mt-0.5">Sokawera, Berkoh, Kec. Purwokerto Sel., Kabupaten Banyumas, Jawa Tengah</p>
             <p className="text-[10px] text-slate-500 font-sans mt-0.5">Telp/WA: 08986659534</p>
           </div>
 
-          <div className="py-2.5 border-b border-dashed border-pink-300 text-[11px] space-y-1.5">
+          <div className="pt-1 pb-2 border-b border-dashed border-pink-300 text-[11px] space-y-1.5">
             <div className="flex justify-between">
               <span className="text-slate-500">No Invoice:</span>
               <span className="font-semibold text-slate-800">{transaction.invoiceNumber}</span>

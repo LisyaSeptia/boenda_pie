@@ -113,9 +113,9 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
           <button
             onClick={() => setShowLogoutModal(true)}
             style={{ background: '#fff4e7', color: '#9a4a00', border: '1.5px solid #ffdbb5' }}
-            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold hover:opacity-80 transition-opacity cursor-pointer"
+            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold hover:bg-[#ffe5c7] hover:border-[#f5a623] hover:shadow-sm active:scale-95 transition-all cursor-pointer"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
             <span>Keluar</span>
           </button>
         </div>
@@ -164,19 +164,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
               <button
                 type="button"
                 onClick={() => setShowLogoutModal(false)}
-                style={{
-                  flex: 1,
-                  padding: '11px 16px',
-                  borderRadius: 14,
-                  background: '#f1f5f9',
-                  color: '#475569',
-                  fontWeight: 700,
-                  fontSize: 13,
-                  border: '1px solid #cbd5e1',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-                className="hover:bg-slate-200"
+                className="flex-1 px-4 py-2.5 rounded-xl font-bold text-xs bg-[#fff4e7] hover:bg-[#ffe5c7] text-[#9a4a00] border border-[#ffdbb5] hover:border-[#f5a623] active:scale-95 transition-all cursor-pointer shadow-xs"
               >
                 Batal
               </button>
@@ -187,20 +175,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                   logout();
                   navigate('/login', { replace: true });
                 }}
-                style={{
-                  flex: 1,
-                  padding: '11px 16px',
-                  borderRadius: 14,
-                  background: 'linear-gradient(135deg, #e11d48 0%, #be123c 100%)',
-                  color: '#ffffff',
-                  fontWeight: 800,
-                  fontSize: 13,
-                  border: 'none',
-                  cursor: 'pointer',
-                  boxShadow: '0 4px 14px rgba(225, 29, 72, 0.35)',
-                  transition: 'all 0.2s'
-                }}
-                className="hover:opacity-90 active:scale-95"
+                className="flex-1 px-4 py-2.5 rounded-xl font-extrabold text-xs bg-rose-600 hover:bg-rose-700 text-white shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 Ya, Keluar
               </button>

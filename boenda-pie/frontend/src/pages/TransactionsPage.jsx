@@ -160,7 +160,7 @@ const TransactionsPage = () => {
                     <td className="p-4 text-center">
                       <button
                         onClick={() => handleViewReceipt(tx)}
-                        className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors inline-flex items-center justify-center gap-1 text-[11px]"
+                        className="px-2.5 py-1.5 bg-[#e8f7ff] hover:bg-[#beeaff] text-[#1a6fa0] border border-[#beeaff] hover:border-[#7dcef5] font-bold rounded-xl transition-all inline-flex items-center justify-center gap-1 text-[11px] cursor-pointer active:scale-95 shadow-xs"
                         title="Lihat & Cetak Struk"
                       >
                         <Eye className="w-3.5 h-3.5" />

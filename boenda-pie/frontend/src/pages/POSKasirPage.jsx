@@ -634,7 +634,7 @@ const POSKasirPage = () => {
                     setCustomerPhone(raw);
                     if (selectedCustomer) setSelectedCustomer(null);
                   }}
-                  placeholder="No. WhatsApp / HP (Contoh: 0812...)..."
+                  placeholder="No. WhatsApp / HP"
                   className="w-full bg-white border border-[#f8cee8] rounded-xl py-1.5 pl-8 pr-3 text-xs font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-[#a0336e] transition-all"
                 />
                 <Phone className="w-3.5 h-3.5 text-emerald-600 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -776,7 +776,7 @@ const POSKasirPage = () => {
             {/* Payment Input */}
             <div>
               <label className="block font-extrabold text-slate-700 mb-1.5 text-xs">Uang Pembayaran (Rp)</label>
-              <div className="relative">
+              <div className="relative flex items-center">
                 <input
                   type="text"
                   inputMode="numeric"
@@ -786,12 +786,18 @@ const POSKasirPage = () => {
                     setPayAmount(raw);
                   }}
                   placeholder="Masukkan nominal uang..."
-                  className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl py-2.5 pl-3 pr-24 font-extrabold text-sm focus:outline-none focus:border-[#f8cee8] focus:bg-white transition-all"
+                  className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl py-2.5 pl-3 pr-24 font-extrabold text-sm focus:outline-none focus:border-[#f8cee8] focus:bg-white transition-colors"
                 />
                 <button
                   type="button"
-                  onClick={() => setPayAmount(finalTotal.toString())}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-[#f8cee8] text-[#a0336e] border border-[#f0a3d0] text-[10px] font-extrabold rounded-xl hover:bg-[#f3b5db] active:scale-95 transition-all"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    if (finalTotal > 0) {
+                      setPayAmount(String(finalTotal));
+                    }
+                  }}
+                  className="no-transform absolute right-2 top-0 bottom-0 my-auto h-7 px-3 bg-[#f8cee8] text-[#a0336e] border border-[#f0a3d0] text-[10px] font-extrabold rounded-xl hover:bg-[#f3b5db] active:bg-[#e8a3cc] cursor-pointer select-none flex items-center justify-center shadow-none"
+                  style={{ transform: 'none', transition: 'none' }}
                 >
                   Uang Pas
                 </button>
@@ -810,11 +816,12 @@ const POSKasirPage = () => {
 
             {/* Customer Notes */}
             <div>
-              <label className="block font-extrabold text-slate-700 mb-1.5 text-xs">Request Pembeli (Opsional)</label>
+              <label className="block font-extrabold text-slate-700 mb-1.5 text-xs">
+                Request Pembeli <span className="text-slate-400 font-normal">(opsional)</span>
+              </label>
               <textarea
                 value={customerNote}
                 onChange={(e) => setCustomerNote(e.target.value)}
-                placeholder="Contoh: Tolong pisahkan rasa cokelat..."
                 rows="2"
                 className="w-full bg-white border border-slate-200 rounded-xl py-2 px-3 text-xs focus:outline-none focus:border-[#7dcef5]"
               />

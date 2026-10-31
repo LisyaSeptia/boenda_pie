@@ -1,7 +1,37 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
-const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-xl', showCloseButton = true }) => {
+// Theme presets for Modal and X close button — matches module theme
+const MODAL_THEMES = {
+  yellow: {
+    cardBorder: '#f5d96b',
+    divider: '#fcf0c0',
+    shadow: '0 20px 60px rgba(245,217,107,0.25), 0 4px 20px rgba(0,0,0,0.08)',
+    bg: '#fffbea', bgHover: '#fef08a',
+    border: '#f5d96b', borderHover: '#d4a017',
+    color: '#8a6000',
+  },
+  pink: {
+    cardBorder: '#f0a3d0',
+    divider: '#fff0f7',
+    shadow: '0 20px 60px rgba(240,163,208,0.25), 0 4px 20px rgba(0,0,0,0.08)',
+    bg: '#fff2ee', bgHover: '#ffddd3',
+    border: '#ffc8b0', borderHover: '#f0905e',
+    color: '#c04428',
+  },
+  blue: {
+    cardBorder: '#7dcef5',
+    divider: '#e8f7ff',
+    shadow: '0 20px 60px rgba(125,206,245,0.25), 0 4px 20px rgba(0,0,0,0.08)',
+    bg: '#eef0ff', bgHover: '#dde0ff',
+    border: '#c5caff', borderHover: '#8f97f5',
+    color: '#4850a8',
+  },
+};
+
+const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-xl', showCloseButton = true, theme = 'yellow' }) => {
+  const currentTheme = MODAL_THEMES[theme] || MODAL_THEMES.yellow;
+
   useEffect(() => {
     const handleKeyDown = (e) => { if (e.key === 'Escape' && isOpen) onClose(); };
     window.addEventListener('keydown', handleKeyDown);
@@ -46,11 +76,11 @@ const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-xl', showCl
         <div style={{
           position: 'relative', width: '100%', maxWidth: getMaxWidth(),
           background: 'white', borderRadius: 24, padding: 24,
-          border: '1.5px solid #f8cee8', zIndex: 10,
-          boxShadow: '0 20px 60px rgba(248,206,232,0.25), 0 4px 20px rgba(0,0,0,0.08)'
+          border: `1.5px solid ${currentTheme.cardBorder}`, zIndex: 10,
+          boxShadow: currentTheme.shadow
         }} onClick={(e) => e.stopPropagation()}>
           {/* Header */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 16, marginBottom: 16, borderBottom: '1.5px solid #fff4e7' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 16, marginBottom: 16, borderBottom: `1.5px solid ${currentTheme.divider}` }}>
             <h3 style={{ fontSize: 17, fontWeight: 800, color: '#3d2c1e', margin: 0 }}>{title}</h3>
             {showCloseButton && (
               <button
@@ -61,11 +91,25 @@ const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-xl', showCl
                   if (onClose) onClose();
                 }}
                 style={{
-                  padding: 6, borderRadius: 10, background: '#fff4e7', border: '1px solid #ffdbb5',
-                  cursor: 'pointer', display: 'flex', alignItems: 'center', color: '#9a4a00',
-                  transition: 'all 0.15s ease'
+                  padding: 6, borderRadius: 10,
+                  background: currentTheme.bg,
+                  border: `1px solid ${currentTheme.border}`,
+                  cursor: 'pointer', display: 'flex', alignItems: 'center',
+                  color: currentTheme.color,
+                  transition: 'all 0.18s cubic-bezier(0.34,1.56,0.64,1)',
                 }}
-                className="hover:bg-[#ffe5c7] hover:border-[#f0a3d0] active:scale-90"
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = currentTheme.bgHover;
+                  e.currentTarget.style.borderColor = currentTheme.borderHover;
+                  e.currentTarget.style.transform = 'scale(1.15) rotate(90deg)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = currentTheme.bg;
+                  e.currentTarget.style.borderColor = currentTheme.border;
+                  e.currentTarget.style.transform = 'scale(1) rotate(0deg)';
+                }}
+                onMouseDown={(e) => { e.currentTarget.style.transform = 'scale(0.9) rotate(90deg)'; }}
+                onMouseUp={(e) => { e.currentTarget.style.transform = 'scale(1.15) rotate(90deg)'; }}
                 title="Tutup (Esc)"
                 aria-label="Tutup"
               >

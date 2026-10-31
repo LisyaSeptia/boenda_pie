@@ -189,7 +189,8 @@ const ProductsPage = () => {
     if (!file) return;
 
     if (file.size > 10 * 1024 * 1024) {
-      showToast('Ukuran gambar maksimal 10MB', 'error');
+      showToast('Ukuran file foto melebihi batas maksimal 10 MB. Silakan pilih foto dengan ukuran lebih kecil.', 'error');
+      e.target.value = '';
       return;
     }
 
@@ -217,16 +218,51 @@ const ProductsPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.code || formData.price === '') {
-      showToast('Kode, Nama produk, dan Harga wajib diisi', 'error');
+    const missing = [];
+    if (!formData.image) missing.push('Foto produk');
+    if (!formData.code?.trim()) missing.push('Kode produk');
+    if (!formData.name?.trim()) missing.push('Nama produk');
+    if (formData.price === '' || formData.price === null || formData.price === undefined) missing.push('Harga jual');
+    if (formData.stock === '' || formData.stock === null || formData.stock === undefined) missing.push('Stok produk');
+    if (formData.minStock === '' || formData.minStock === null || formData.minStock === undefined) missing.push('Batas minimum stok');
+
+    if (missing.length > 0) {
+      const msg = missing.length === 1
+        ? `${missing[0]} wajib diisi`
+        : missing.length === 2
+        ? `${missing[0]} dan ${missing[1]} wajib diisi`
+        : `${missing.slice(0, -1).join(', ')}, dan ${missing[missing.length - 1]} wajib diisi`;
+      showToast(msg, 'error');
+      return;
+    }
+
+    if (Number(formData.price) < 0) {
+      showToast('Harga jual tidak boleh bernilai negatif', 'error');
+      return;
+    }
+    if (Number(formData.stock) < 0) {
+      showToast('Stok tidak boleh bernilai negatif', 'error');
+      return;
+    }
+    if (Number(formData.minStock) < 0) {
+      showToast('Batas minimum stok tidak boleh bernilai negatif', 'error');
       return;
     }
 
     setIsSubmitting(true);
     try {
       const isDrink = formData.category === 'Drink' || (formData.name || '').toLowerCase().startsWith('jus');
+      const numPrice = Number(formData.price) || 0;
+      const numStock = Number(formData.stock) || 0;
+      const numMinStock = Number(formData.minStock) || 0;
+
       const payload = {
         ...formData,
+        code: formData.code.trim().toUpperCase(),
+        name: formData.name.trim(),
+        price: numPrice,
+        stock: numStock,
+        minStock: numMinStock,
         unit: isDrink ? 'Cup' : (formData.unit || 'Pieces')
       };
 
@@ -442,7 +478,7 @@ const ProductsPage = () => {
                         <div className="flex items-center justify-center gap-2">
                           <button
                             onClick={() => handleOpenEditModal(prod)}
-                            className="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                            className="p-1.5 text-[#ca8a04] hover:text-[#a16207] hover:bg-[#fef9c3] rounded-lg transition-colors cursor-pointer"
                             title="Edit Produk"
                           >
                             <Edit3 className="w-4 h-4" />
@@ -470,8 +506,9 @@ const ProductsPage = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={editProduct ? 'Edit Data Produk' : 'Tambah Produk Baru'}
+        theme="yellow"
       >
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Kode Produk</label>
@@ -480,7 +517,7 @@ const ProductsPage = () => {
                 disabled={!!editProduct}
                 value={formData.code}
                 onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#f5d96b] uppercase font-bold"
+                className="w-full bg-[#fffbea] border border-[#f5d96b] text-[#8a6000] rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#d4a017] uppercase font-bold disabled:opacity-85 disabled:cursor-not-allowed"
               />
             </div>
             <div>
@@ -496,12 +533,12 @@ const ProductsPage = () => {
 
           <div className="flex gap-4 items-start">
             <div className="flex flex-col items-center gap-1">
-            <div className="w-24 h-24 rounded-2xl border-2 border-dashed border-[#f8cee8] hover:border-[#f0a3d0] bg-slate-50 flex-shrink-0 relative group cursor-pointer overflow-hidden flex justify-center items-center transition-colors">
+            <div className="w-24 h-24 rounded-2xl border-2 border-dashed border-[#f5d96b] hover:border-[#eab308] bg-[#fffbea]/50 flex-shrink-0 relative group cursor-pointer overflow-hidden flex justify-center items-center transition-colors">
               {formData.image ? (
                 <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
               ) : (
-                <div className="flex flex-col items-center justify-center text-slate-400 gap-1">
-                  <ImagePlus className="w-6 h-6 text-[#f8cee8] group-hover:text-[#f0a3d0] transition-colors" />
+                <div className="flex flex-col items-center justify-center text-[#8a6000] gap-1">
+                  <ImagePlus className="w-6 h-6 text-[#d4a017] group-hover:text-[#8a6000] transition-colors" />
                   <span className="text-[9px] font-bold">Foto</span>
                 </div>
               )}
@@ -528,7 +565,6 @@ const ProductsPage = () => {
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder={formData.category === 'Drink' ? 'Contoh : Jus Alpukat' : 'Contoh : Pie Nanas'}
                   className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#f5d96b]"
                 />
               </div>
@@ -542,7 +578,6 @@ const ProductsPage = () => {
                     required
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    placeholder="2000"
                     className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#f5d96b]"
                   />
                 </div>
@@ -553,9 +588,9 @@ const ProductsPage = () => {
                   <input
                     type="number"
                     min="0"
+                    required
                     value={formData.stock}
                     onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
-                    placeholder="20"
                     className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#f5d96b]"
                   />
                 </div>
@@ -566,9 +601,9 @@ const ProductsPage = () => {
                   <input
                     type="number"
                     min="0"
+                    required
                     value={formData.minStock}
                     onChange={(e) => setFormData({ ...formData, minStock: e.target.value })}
-                    placeholder="5"
                     className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#f5d96b]"
                   />
                 </div>
@@ -577,12 +612,13 @@ const ProductsPage = () => {
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Deskripsi Ringkas</label>
+            <label className="block font-semibold text-slate-700 mb-1">
+              Deskripsi Ringkas <span className="text-slate-400 font-normal">(opsional)</span>
+            </label>
             <textarea
               rows="2"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Keterangan varian produk..."
               className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#f5d96b] resize-none"
             />
           </div>
@@ -591,14 +627,14 @@ const ProductsPage = () => {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl"
+              className="px-4 py-2 bg-[#fffbea] hover:bg-[#fef9c3] text-[#8a6000] border border-[#f5d96b] hover:border-[#d4a017] font-semibold rounded-xl active:scale-95 transition-all cursor-pointer shadow-xs"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 bg-[#fcf0c0] text-[#8a6000] border border-[#f5d96b] hover:bg-[#f9e88a] font-extrabold rounded-2xl shadow-xs"
+              className="px-4 py-2 bg-[#fcf0c0] text-[#8a6000] border border-[#f5d96b] hover:bg-[#f9e88a] font-extrabold rounded-2xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
             >
               {isSubmitting ? 'Memproses...' : 'Simpan Produk'}
             </button>
@@ -618,14 +654,16 @@ const ProductsPage = () => {
         </p>
         <div className="flex justify-end gap-3 text-xs">
           <button
+            type="button"
             onClick={() => setDeleteId(null)}
-            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl"
+            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl active:scale-95 transition-all cursor-pointer"
           >
             Batal
           </button>
           <button
+            type="button"
             onClick={handleDelete}
-            className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-xs"
+            className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
           >
             Hapus Permanen
           </button>

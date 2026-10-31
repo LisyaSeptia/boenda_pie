@@ -72,14 +72,24 @@ const ProfilePage = () => {
   const handleUpdatePassword = async (e) => {
     e.preventDefault();
     const { currentPassword, newPassword, confirmPassword } = passwordData;
+    const missing = [];
+    if (!currentPassword) missing.push('Password saat ini');
+    if (!newPassword) missing.push('Password baru');
+    if (!confirmPassword) missing.push('Konfirmasi password');
 
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      showToast('Semua kolom password wajib diisi', 'error');
+    if (missing.length > 0) {
+      const msg = missing.length === 1
+        ? `${missing[0]} wajib diisi`
+        : missing.length === 2
+        ? `${missing[0]} dan ${missing[1]} wajib diisi`
+        : `${missing.slice(0, -1).join(', ')}, dan ${missing[missing.length - 1]} wajib diisi`;
+      showToast(msg, 'error');
       return;
     }
 
-    if (newPassword.length < 6) {
-      showToast('Password baru minimal 6 karakter', 'error');
+    const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d).{6,}$/;
+    if (!passwordPattern.test(newPassword)) {
+      showToast('Password baru minimal 6 karakter dan mengandung huruf serta angka', 'error');
       return;
     }
 
@@ -172,7 +182,7 @@ const ProfilePage = () => {
             </div>
           </div>
 
-          <form onSubmit={handleUpdateName} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <form onSubmit={handleUpdateName} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {/* Nama Lengkap */}
             <div>
               <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#6b5748', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
@@ -278,7 +288,7 @@ const ProfilePage = () => {
             </div>
           </div>
 
-          <form onSubmit={handleUpdatePassword} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <form onSubmit={handleUpdatePassword} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {/* Password Saat Ini */}
             <div>
               <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#6b5748', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>

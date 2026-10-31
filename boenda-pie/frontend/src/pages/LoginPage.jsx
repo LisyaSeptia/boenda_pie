@@ -110,7 +110,7 @@ const LoginPage = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {/* Username */}
         <div>
           <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#9b8b7c', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>

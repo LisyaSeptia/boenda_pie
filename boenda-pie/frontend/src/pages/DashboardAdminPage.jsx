@@ -67,7 +67,7 @@ const DashboardAdminPage = () => {
           <h2 style={{ fontSize: 22, fontWeight: 900, color: '#3d2c1e', margin: '0 0 4px', lineHeight: 1.2 }}>Selamat Datang di Sistem Boenda Pie Purwokerto</h2>
           <p style={{ fontSize: 12, color: '#6b5748', margin: 0 }}>Pantau stok bahan baku, tingkat produksi pie, dan performa kasir secara terintegrasi.</p>
         </div>
-        <Link to="/pos" style={{
+        <Link to="/pos" className="hover-wobble cursor-pointer" style={{
           display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px',
           background: 'white', borderRadius: 14, fontWeight: 700, fontSize: 13,
           color: '#a0336e', border: '1.5px solid #f8cee8', textDecoration: 'none',
@@ -83,7 +83,7 @@ const DashboardAdminPage = () => {
         {metricCards.map((card, i) => {
           const Icon = card.icon;
           return (
-            <div key={i} style={{
+            <div key={i} className="hover-wobble" style={{
               background: `linear-gradient(135deg, ${card.bgLight} 0%, ${card.bg} 100%)`,
               padding: '18px 20px', borderRadius: 20,
               border: `1.5px solid ${card.border}`,
@@ -112,7 +112,7 @@ const DashboardAdminPage = () => {
               <AlertTriangle style={{ width: 18, height: 18, color: '#f0a3d0' }} />
               <h3 style={{ fontWeight: 800, color: '#3d2c1e', fontSize: 14, margin: 0 }}>Produk Stok Rendah ({data?.lowStockProductsCount || 0})</h3>
             </div>
-            <Link to="/products" style={{ fontSize: 11, fontWeight: 700, color: '#a0336e', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none' }}>
+            <Link to="/products" className="hover-nudge cursor-pointer" style={{ fontSize: 11, fontWeight: 700, color: '#a0336e', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none' }}>
               Kelola <ArrowRight style={{ width: 13, height: 13 }} />
             </Link>
           </div>
@@ -143,7 +143,7 @@ const DashboardAdminPage = () => {
               <AlertTriangle style={{ width: 18, height: 18, color: '#f5d96b' }} />
               <h3 style={{ fontWeight: 800, color: '#3d2c1e', fontSize: 14, margin: 0 }}>Bahan Baku Stok Rendah ({data?.lowStockMaterialsCount || 0})</h3>
             </div>
-            <Link to="/materials" style={{ fontSize: 11, fontWeight: 700, color: '#8a6000', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none' }}>
+            <Link to="/materials" className="hover-nudge cursor-pointer" style={{ fontSize: 11, fontWeight: 700, color: '#8a6000', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none' }}>
               Kelola <ArrowRight style={{ width: 13, height: 13 }} />
             </Link>
           </div>
@@ -172,7 +172,7 @@ const DashboardAdminPage = () => {
       <div style={{ background: 'white', borderRadius: 20, border: '1.5px solid #beeaff', padding: '18px 20px', boxShadow: '0 2px 12px rgba(190,234,255,0.15)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 12, borderBottom: '1.5px solid #e8f7ff', marginBottom: 14 }}>
           <h3 style={{ fontWeight: 800, color: '#3d2c1e', fontSize: 14, margin: 0 }}>Transaksi Penjualan Terbaru</h3>
-          <Link to="/transactions" style={{ fontSize: 11, fontWeight: 700, color: '#1a6fa0', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none' }}>
+          <Link to="/transactions" className="hover-nudge cursor-pointer" style={{ fontSize: 11, fontWeight: 700, color: '#1a6fa0', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none' }}>
             Lihat Semua <ArrowRight style={{ width: 13, height: 13 }} />
           </Link>
         </div>
