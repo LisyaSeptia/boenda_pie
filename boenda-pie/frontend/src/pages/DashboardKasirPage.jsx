@@ -45,7 +45,7 @@ const DashboardKasirPage = () => {
       }}>
         <div>
           <span style={{ display: 'inline-block', padding: '4px 12px', background: 'rgba(255,255,255,0.6)', borderRadius: 20, fontSize: 11, fontWeight: 700, color: '#a0336e', marginBottom: 8 }}>
-            ✨ Mode Kasir Aktif
+            Operasional Kasir
           </span>
           <h2 style={{ fontSize: 22, fontWeight: 900, color: '#3d2c1e', margin: '0 0 4px' }}>Halo, {user?.name || user?.username}!</h2>
           <p style={{ fontSize: 12, color: '#6b5748', margin: 0 }}>Siap memproses pesanan pie pelanggan Boenda Pie Purwokerto.</p>

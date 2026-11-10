@@ -1,0 +1,18 @@
+{
+  "product": {
+    "name": "Pie Strawberry Spesial",
+    "price": 25000,
+    "stock": 30,
+    "minStock": 5,
+    "image": "pie_strawberry.jpeg"
+  },
+  "customer": {
+    "name": "Ibu Ratna",
+    "phone": "081234567890"
+  },
+  "user": {
+    "name": "Rian Hidayat",
+    "email": "rian.hidayat@gmail.com",
+    "role": "KASIR"
+  }
+}

@@ -117,12 +117,12 @@ const LoginPage = () => {
             Username / Email
           </label>
           <div style={{ position: 'relative' }}>
-            <User style={{ width: 18, height: 18, color: '#f0a3d0', position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }} />
+            <User style={{ width: 18, height: 18, color: '#f0a3d0', position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Masukkan username/email..."
+              placeholder="Masukkan username/email..." autoComplete="off"
               style={{
                 width: '100%', background: '#fff4e7', border: '1.5px solid #ffdbb5',
                 borderRadius: 14, padding: '12px 14px 12px 42px',
@@ -146,7 +146,7 @@ const LoginPage = () => {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Masukkan password..."
+              placeholder="Masukkan password..." autoComplete="off"
               style={{
                 width: '100%', background: '#fff4e7', border: '1.5px solid #ffdbb5',
                 borderRadius: 14, padding: '12px 44px 12px 42px',

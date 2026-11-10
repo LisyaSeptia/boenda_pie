@@ -64,13 +64,22 @@ const getProductById = async (req, res, next) => {
   try {
     const { code, name, category, price, stock, minStock, unit, description, image } = req.body;
 
-    if (!code || !name || !category || price === undefined) {
-      return errorResponse(res, 400, 'Kode, nama, kategori, dan harga wajib diisi');
+    if (!name || !category || price === undefined) {
+      return errorResponse(res, 400, 'Nama, kategori, dan harga wajib diisi');
     }
 
-    const existingProduct = await Product.findOne({ code: code.toUpperCase() });
+    let finalCode = (code || 'PIE-001').trim().toUpperCase();
+    let existingProduct = await Product.findOne({ code: finalCode });
     if (existingProduct) {
-      return errorResponse(res, 400, `Produk dengan kode '${code}' sudah ada`);
+      const prefix = finalCode.split('-')[0] || (category === 'Drink' ? 'JUS' : 'PIE');
+      const allWithPrefix = await Product.find({ code: new RegExp(`^${prefix}-\\d+`, 'i') }, { code: 1 });
+      const nums = allWithPrefix
+        .map((p) => {
+          const match = p.code.match(new RegExp(`^${prefix}-(\\d+)`, 'i'));
+          return match ? parseInt(match[1]) : 0;
+        });
+      const nextNum = (nums.length > 0 ? Math.max(...nums) : 0) + 1;
+      finalCode = `${prefix}-${String(nextNum).padStart(3, '0')}`;
     }
 
     const initialStock = Number(stock) || 0;
@@ -78,7 +87,7 @@ const getProductById = async (req, res, next) => {
     const assignedUnit = unit || (isDrink ? 'Cup' : 'Pieces');
 
     const product = new Product({
-      code: code.toUpperCase(),
+      code: finalCode,
       name,
       category,
       price: Number(price),

@@ -292,6 +292,7 @@ const POSKasirPage = () => {
     return (
       <div
         key={prod._id}
+        data-cy={isOutOfStock ? "pos-product-card-empty" : "pos-product-card"}
         onClick={() => !isOutOfStock && addToCart(prod)}
         className={`bg-white rounded-2xl border-2 p-3.5 flex flex-col justify-between transition-all duration-200 group hover:-translate-y-0.5 ${isOutOfStock
           ? 'border-slate-200 opacity-60 cursor-not-allowed bg-slate-50/50'
@@ -368,6 +369,7 @@ const POSKasirPage = () => {
             {formatRupiah(prod.price)}
           </span>
           <button
+            data-cy="pos-add-btn"
             disabled={isOutOfStock}
             className={`w-6 h-6 rounded-lg flex items-center justify-center border font-bold transition-all ${isOutOfStock
               ? 'bg-slate-100 text-slate-400 border-slate-200'
@@ -659,7 +661,7 @@ const POSKasirPage = () => {
               </div>
             ) : (
               cartItems.map((item) => (
-                <div key={item._id} className="p-3 rounded-xl bg-[#fff4f9] border border-[#f8cee8] flex items-center justify-between gap-2 text-xs hover:border-[#f0a3d0] transition-colors">
+                <div key={item._id} data-cy="pos-cart-item" className="p-3 rounded-xl bg-[#fff4f9] border border-[#f8cee8] flex items-center justify-between gap-2 text-xs hover:border-[#f0a3d0] transition-colors">
                   <div className="flex-1 overflow-hidden">
                     <p className="font-bold text-slate-800 truncate">{item.name}</p>
                     <p className="text-[11px] text-[#a0336e] font-extrabold">{formatRupiah(item.price)}</p>
@@ -789,6 +791,7 @@ const POSKasirPage = () => {
                   className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl py-2.5 pl-3 pr-24 font-extrabold text-sm focus:outline-none focus:border-[#f8cee8] focus:bg-white transition-colors"
                 />
                 <button
+                  data-cy="pos-uang-pas-btn"
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
@@ -829,6 +832,7 @@ const POSKasirPage = () => {
 
             {/* Process Transaction Button */}
             <button
+              data-cy="pos-checkout-btn"
               type="button"
               disabled={!isPayValid || isSubmitting}
               onClick={handleCheckout}

@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run --browser electron",
+    "cypress:headed": "cypress run --browser electron --headed --no-exit"
+  },
+  "devDependencies": {
+    "cypress": "^16.2.1"
+  }
+}

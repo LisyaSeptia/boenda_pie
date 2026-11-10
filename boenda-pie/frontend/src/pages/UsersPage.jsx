@@ -971,6 +971,7 @@ const UsersPage = () => {
             <input
               required
               type="text"
+              name="name"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#f5d96b]"
@@ -984,6 +985,7 @@ const UsersPage = () => {
               <input
                 required
                 type="text"
+                name="username"
                 value={formData.username}
                 onChange={(e) => modalMode === 'create' && setFormData({ ...formData, username: e.target.value })}
                 disabled={modalMode === 'edit'}
@@ -1006,15 +1008,16 @@ const UsersPage = () => {
             <input
               required
               type="email"
+              name="email"
               value={formData.email}
               onChange={(e) => modalMode === 'create' && setFormData({ ...formData, email: e.target.value })}
               onFocus={() => modalMode === 'create' && setEmailTouched(true)}
               disabled={modalMode === 'edit'}
               className="w-full bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-[#f5d96b] disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed"
             />
-            {modalMode === 'create' && emailTouched && (() => {
+            {modalMode === 'create' && (() => {
               const status = getEmailValidationStatus(formData.email);
-              if (status.isInitial) {
+              if (status.isInitial || !formData.email) {
                 return (
                   <p className="mt-1 text-[11px] text-slate-400">
                     Contoh: lisya@gmail.com
@@ -1045,6 +1048,7 @@ const UsersPage = () => {
                   required
                   minLength={6}
                   type={showPassword ? 'text' : 'password'}
+                  name="password"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="w-full bg-white border border-slate-200 rounded-xl py-1.5 pl-3 pr-10 focus:outline-none focus:border-[#f5d96b]"

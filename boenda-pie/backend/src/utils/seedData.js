@@ -170,9 +170,37 @@ const autoSeedIfEmpty = async () => {
       console.log('[Auto-Seed] Database is empty. Automatically initializing default seed data (Users, Products, Materials)...');
       await seedDataInternal();
       console.log('[Auto-Seed] Done!');
-    } else {
-      console.log(`[Auto-Seed] Database already contains ${userCount} users. Skipping auto-seed.`);
+      return;
     }
+
+    // Pastikan user default 'admin' dan 'kasir' selalu ada
+    const adminExists = await User.findOne({ username: 'admin' });
+    if (!adminExists) {
+      console.log('[Auto-Seed] Admin user missing, creating default admin...');
+      await User.create({
+        username: 'admin',
+        email: 'admin@boendapie.com',
+        password: 'admin123',
+        name: 'Admin Boenda Pie',
+        role: 'ADMIN',
+        isActive: true
+      });
+    }
+
+    const kasirExists = await User.findOne({ username: 'kasir' });
+    if (!kasirExists) {
+      console.log('[Auto-Seed] Kasir user missing, creating default kasir...');
+      await User.create({
+        username: 'kasir',
+        email: 'kasir@boendapie.com',
+        password: 'kasir123',
+        name: 'Kasir Boenda Pie',
+        role: 'KASIR',
+        isActive: true
+      });
+    }
+
+    console.log(`[Auto-Seed] Database contains ${userCount} users. Core accounts verified.`);
   } catch (error) {
     console.error('[Auto-Seed Error]:', error.message);
   }

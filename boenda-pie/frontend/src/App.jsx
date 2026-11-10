@@ -50,7 +50,9 @@ const PublicRoute = ({ children }) => {
 };
 
 function App() {
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(() => {
+    if (typeof window === 'undefined') return false; if (window.Cypress || window.top?.Cypress || window.parent?.Cypress || window.navigator.webdriver) return false; return true;
+  });
   const handleSplashFinish = useCallback(() => setShowSplash(false), []);
 
   return (
