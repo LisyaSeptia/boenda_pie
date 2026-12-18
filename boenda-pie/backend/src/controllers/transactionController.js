@@ -309,87 +309,28 @@ const getTransactionById = async (req, res, next) => {
   }
 };
 
-const { sendReceiptViaWhatsApp } = require('../utils/fonnteService');
-
-// @desc    Send receipt to customer WhatsApp via Fonnte API
+// @desc    Generate WhatsApp receipt link (wa.me) without third-party gateway
 // @route   POST /api/transactions/send-wa
 // @access  Private
 const sendWhatsAppReceipt = async (req, res, next) => {
   try {
-    const { phone, invoiceNumber, customerName, items, totalAmount, payAmount, changeAmount, cashierName, date, packaging, packagingFee } = req.body;
+    const { phone, invoiceNumber, totalAmount } = req.body;
 
     if (!phone) {
       return errorResponse(res, 400, 'Nomor HP customer wajib disertakan');
     }
 
-    const formatIdDate = (d) => {
-      try {
-        const dt = d ? new Date(d) : new Date();
-        const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-        const day = dt.getDate();
-        const month = months[dt.getMonth()];
-        const year = dt.getFullYear();
-        const hours = String(dt.getHours()).padStart(2, '0');
-        const minutes = String(dt.getMinutes()).padStart(2, '0');
-        return `${day} ${month} ${year} pukul ${hours}.${minutes}`;
-      } catch (e) {
-        return '-';
-      }
-    };
-
-    let itemsText = '';
-    if (Array.isArray(items)) {
-      itemsText = items.map(item => {
-        const name = item.productName || item.name || 'Produk';
-        const qty = item.quantity || 1;
-        const price = (item.price || 0).toLocaleString('id-ID');
-        const subtotal = (item.subtotal || (item.price * qty) || 0).toLocaleString('id-ID');
-        return `*${name}*\n${qty} x Rp ${price}\nRp ${subtotal}`;
-      }).join('\n\n');
+    let cleanPhone = String(phone).replace(/[^0-9]/g, '');
+    if (cleanPhone.startsWith('0')) {
+      cleanPhone = '62' + cleanPhone.slice(1);
     }
 
-    const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
-    const custDisplay = customerName && customerName !== 'Umum' 
-      ? `${customerName} (${cleanPhone})` 
-      : (cleanPhone || 'Umum');
+    const text = encodeURIComponent(
+      `Struk Boenda Pie Purwokerto\nNo Invoice: ${invoiceNumber || '-'}\nTotal: Rp ${(Number(totalAmount) || 0).toLocaleString('id-ID')}`
+    );
+    const waUrl = `https://wa.me/${cleanPhone}?text=${text}`;
 
-    const pkgText = (packaging === 'KARDUS' ? 'Kardus' : 'Kertas') +
-      (packagingFee > 0 ? ` (+Rp ${(packagingFee).toLocaleString('id-ID')})` : ' (Gratis)');
-
-    const message = 
-`🧾 STRUK PEMBAYARAN
-═══════════════════════
-BOENDA PIE PURWOKERTO
-Sokawera, Berkoh, Kec. Purwokerto Sel., Kabupaten Banyumas, Jawa Tengah
-Telp/WA: 08986659534
-═══════════════════════
-
-No Invoice: ${invoiceNumber || '-'}
-Waktu: ${formatIdDate(date)}
-Kasir: ${cashierName || 'Kasir'}
-Pembeli: ${custDisplay}
-Metode: ${req.body.paymentMethod || 'CASH'}
-Packaging: ${pkgText}
-------------------------------------------
-${itemsText}
-------------------------------------------
-TOTAL     : Rp ${(Number(totalAmount) || 0).toLocaleString('id-ID')}
-BAYAR     : Rp ${(Number(payAmount) || 0).toLocaleString('id-ID')}
-KEMBALIAN : Rp ${(Number(changeAmount) || 0).toLocaleString('id-ID')}
-------------------------------------------
-Terima kasih telah berbelanja di Boenda Pie!
-Pie krispi khas Purwokerto favorit keluarga.`;
-
-    const result = await sendReceiptViaWhatsApp({
-      target: phone,
-      message
-    });
-
-    if (result.success) {
-      return successResponse(res, 200, result.message, result.data);
-    } else {
-      return errorResponse(res, 400, result.message, result.data);
-    }
+    return successResponse(res, 200, 'Link WhatsApp struk berhasil dibuat', { waUrl });
   } catch (error) {
     next(error);
   }

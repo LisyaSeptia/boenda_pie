@@ -63,7 +63,7 @@ const FilterDropdown = ({ value, onChange, options, buttonClassName }) => {
 // [BARU] Pilihan untuk dropdown filter & form
 const ITEM_TYPE_FILTER_OPTIONS = [
   { value: '', label: 'Semua Kategori Item (Produk & Bahan)' },
-  { value: 'PRODUCT', label: 'Produk Pie (Jadi)' },
+  { value: 'PRODUCT', label: 'Produk Jadi' },
   { value: 'MATERIAL', label: 'Bahan Baku' },
 ];
 
@@ -356,7 +356,7 @@ const StockMovementsPage = () => {
                   onChange={() => setAdjItemType('PRODUCT')}
                   className="text-amber-500 focus:ring-amber-500"
                 />
-                Produk Pie (Jadi)
+                Produk Jadi
               </label>
               <label className="flex items-center gap-2 cursor-pointer font-bold">
                 <input
