@@ -207,8 +207,8 @@ const ProductionPage = () => {
       const msg = missing.length === 1
         ? `${missing[0]} wajib diisi`
         : missing.length === 2
-        ? `${missing[0]} dan ${missing[1]} wajib diisi`
-        : `${missing.slice(0, -1).join(', ')}, dan ${missing[missing.length - 1]} wajib diisi`;
+          ? `${missing[0]} dan ${missing[1]} wajib diisi`
+          : `${missing.slice(0, -1).join(', ')}, dan ${missing[missing.length - 1]} wajib diisi`;
       showToast(msg, 'error');
       return;
     }
@@ -223,7 +223,7 @@ const ProductionPage = () => {
     try {
       const payload = {
         productId,
-        quantity: prodQty,
+        quantity: Number(quantity),
         materialsUsed: materialsUsed.map((m) => ({
           materialId: m.materialId,
           quantity: Number(m.quantity) || 0,
