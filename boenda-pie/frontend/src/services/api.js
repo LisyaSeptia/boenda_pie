@@ -1,5 +1,6 @@
 import axios from 'axios';
 
+// Instance Axios terpusat untuk komunikasi dari Front End ke Back End REST API
 const api = axios.create({
   baseURL: 'http://localhost:5000/api',
   headers: {
@@ -7,7 +8,7 @@ const api = axios.create({
   }
 });
 
-// Request Interceptor: Attach JWT Token
+// Request Interceptor: otomatis menyisipkan token JWT dari localStorage ke setiap request
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -19,7 +20,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response Interceptor: Catch 401 Unauthorized
+// Response Interceptor: tangani status 401 (token habis/tidak valid) dengan logout otomatis
 api.interceptors.response.use(
   (response) => response,
   (error) => {

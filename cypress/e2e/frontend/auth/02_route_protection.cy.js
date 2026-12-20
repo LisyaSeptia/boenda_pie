@@ -1,3 +1,4 @@
+// Uji Front End Auth 2: memastikan rute terproteksi (/dashboard, /pos, /users) mengalihkan user belum login ke /login
 describe('AUTH Front End — Proteksi Rute Publik (Belum Login)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

@@ -1,3 +1,4 @@
+// Uji Front End Admin 1: alur login sukses dan logout akun ADMIN
 describe('ADMIN Front End — Autentikasi (Login & Logout Admin)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

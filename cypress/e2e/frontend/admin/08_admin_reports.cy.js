@@ -1,3 +1,4 @@
+// Uji Front End Admin 8: laporan penjualan, filter periode/tanggal kustom, dan modal unduh Excel/PDF
 describe('ADMIN Front End — Laporan Penjualan & Ekspor Dokumen (/reports)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

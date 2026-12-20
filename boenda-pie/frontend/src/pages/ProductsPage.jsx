@@ -1,3 +1,4 @@
+// Halaman Data Produk (/products): katalog produk, pencarian, tambah/edit + upload foto, dan hapus produk
 import React, { useEffect, useState, useRef } from 'react';
 import { productService } from '../services/productService';
 import LoadingSpinner from '../components/LoadingSpinner';

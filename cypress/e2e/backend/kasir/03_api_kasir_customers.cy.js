@@ -1,3 +1,4 @@
+// Uji Back End Kasir 3: validasi nama pembeli kosong (400), simpan, dan pencarian data pelanggan
 describe('KASIR Back End — Data Pelanggan / Member (/api/customers)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let adminToken = '';

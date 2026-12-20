@@ -1,3 +1,4 @@
+// Halaman Produksi (/production): pencatatan produksi BOM (konversi satuan), detail bahan, dan rollback
 import React, { useEffect, useState, useRef } from 'react';
 import { productionService } from '../services/productionService';
 import { productService } from '../services/productService';

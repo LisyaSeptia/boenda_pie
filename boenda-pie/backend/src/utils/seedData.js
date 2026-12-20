@@ -1,3 +1,4 @@
+// Skrip untuk mengisi data awal (user Admin/Kasir, produk, bahan baku) otomatis jika database masih kosong
 const dotenv = require('dotenv');
 dotenv.config();
 

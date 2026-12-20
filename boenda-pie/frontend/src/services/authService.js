@@ -1,3 +1,4 @@
+// Service API Autentikasi: menghubungkan Front End ke endpoint /api/auth (login, logout, me, profil, password)
 import api from './api';
 
 export const authService = {

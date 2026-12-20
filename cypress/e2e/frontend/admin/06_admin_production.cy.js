@@ -1,3 +1,4 @@
+// Uji Front End Admin 6: halaman pencatatan produksi BOM, modal input, validasi kosong, dan tutup modal
 describe('ADMIN Front End — Manajemen Produksi & Bill of Materials (/production)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

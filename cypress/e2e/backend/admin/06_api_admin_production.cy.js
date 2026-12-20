@@ -1,3 +1,4 @@
+// Uji Back End Admin 6: pencatatan produksi BOM (konversi satuan), validasi stok kurang (400), dan rollback DELETE
 describe('ADMIN Back End — Produksi & Rollback BOM (/api/productions)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let adminToken = '';

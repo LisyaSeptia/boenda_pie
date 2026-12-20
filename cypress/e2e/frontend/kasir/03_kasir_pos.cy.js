@@ -1,3 +1,4 @@
+// Uji Front End Kasir 3: operasional Kasir POS (keranjang kosong, filter, tambah item, kemasan, pembayaran & kembalian)
 describe('KASIR Front End — Operasional Kasir POS (/pos)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

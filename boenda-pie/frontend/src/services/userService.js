@@ -1,3 +1,4 @@
+// Service API Manajemen User: menghubungkan Front End ke endpoint /api/users (CRUD akun)
 import api from './api';
 
 export const userService = {

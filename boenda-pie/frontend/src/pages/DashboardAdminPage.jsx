@@ -1,3 +1,4 @@
+// Halaman Dashboard Admin (/dashboard): ringkasan metrik manajemen, stok rendah, dan transaksi terbaru
 import React, { useEffect, useState } from 'react';
 import { reportService } from '../services/reportService';
 import LoadingSpinner from '../components/LoadingSpinner';

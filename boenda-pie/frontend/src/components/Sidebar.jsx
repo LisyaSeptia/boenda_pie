@@ -1,3 +1,4 @@
+// Komponen menu samping (Sidebar): menampilkan 9 menu untuk ADMIN dan 3 menu operasional untuk KASIR
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

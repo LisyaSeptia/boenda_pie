@@ -1,3 +1,4 @@
+// Controller Produksi: menangani pencatatan produksi BOM (konversi satuan) serta rollback stok saat dibatalkan
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Material = require('../models/Material');
@@ -6,14 +7,14 @@ const MaterialUsage = require('../models/MaterialUsage');
 const StockMovement = require('../models/StockMovement');
 const { successResponse, errorResponse } = require('../utils/responseHandler');
 
-// Helper to generate Production Number
+// Helper untuk membuat nomor produksi unik
 const generateProductionNumber = () => {
   const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const randomStr = Math.floor(1000 + Math.random() * 9000);
   return `PRD-${dateStr}-${randomStr}`;
 };
 
-// @desc    Get all production records
+// @desc    Ambil semua riwayat produksi
 // @route   GET /api/productions
 // @access  Private/Admin
 const getProductions = async (req, res, next) => {
@@ -29,7 +30,7 @@ const getProductions = async (req, res, next) => {
   }
 };
 
-// @desc    Get single production record by ID
+// @desc    Ambil detail satu riwayat produksi berdasarkan ID
 // @route   GET /api/productions/:id
 // @access  Private/Admin
 const getProductionById = async (req, res, next) => {
@@ -48,7 +49,7 @@ const getProductionById = async (req, res, next) => {
   }
 };
 
-// @desc    Create new production
+// @desc    Catat data produksi baru (BOM)
 // @route   POST /api/productions
 // @access  Private/Admin
 const createProduction = async (req, res, next) => {
@@ -298,7 +299,7 @@ const createProduction = async (req, res, next) => {
   }
 };
 
-// @desc    Delete production (Revert stock)
+// @desc    Hapus produksi dan kembalikan stok (rollback)
 // @route   DELETE /api/productions/:id
 // @access  Private/Admin
 const deleteProduction = async (req, res, next) => {

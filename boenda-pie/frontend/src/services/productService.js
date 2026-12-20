@@ -1,3 +1,4 @@
+// Service API Produk: menghubungkan Front End ke endpoint /api/products (CRUD katalog produk)
 import api from './api';
 
 export const productService = {

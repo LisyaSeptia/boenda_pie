@@ -1,3 +1,4 @@
+// Uji Back End Admin 7: mutasi stok, ringkasan, tolak stok negatif (400), dan adjustment IN/OUT/SET
 describe('ADMIN Back End — Mutasi & Penyesuaian Stok (/api/stock)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let adminToken = '';

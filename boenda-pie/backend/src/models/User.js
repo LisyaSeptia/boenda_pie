@@ -1,23 +1,24 @@
+// Model User: menyimpan data akun pengguna (ADMIN/KASIR) dengan hash password bcrypt otomatis
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema(
   {
-    username: {
+    username: { // Nama lengkap pengguna // Username unik untuk login (otomatis huruf kecil)
       type: String,
       required: [true, 'Username wajib diisi'],
       unique: true,
       trim: true,
       lowercase: true
     },
-    email: {
+    email: { // Email unik pengguna (otomatis huruf kecil)
       type: String,
       required: [true, 'Email wajib diisi'],
       unique: true,
       lowercase: true,
       trim: true
     },
-    password: {
+    password: { // Password akun (minimal 6 karakter, di-hash otomatis dengan bcrypt)
       type: String,
       required: [true, 'Password wajib diisi'],
       minlength: [6, 'Password minimal 6 karakter']
@@ -27,12 +28,12 @@ const userSchema = new mongoose.Schema(
       required: [true, 'Nama wajib diisi'],
       trim: true
     },
-    role: {
+    role: { // Peran akses: ADMIN atau KASIR
       type: String,
       enum: ['ADMIN', 'KASIR'],
       default: 'KASIR'
     },
-    isActive: {
+    isActive: { // Status aktif akun (true = aktif, false = dinonaktifkan)
       type: Boolean,
       default: true
     }
@@ -42,6 +43,7 @@ const userSchema = new mongoose.Schema(
   }
 );
 
+// Hook otomatis sebelum simpan: enkripsi password dengan bcrypt jika berubah
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) {
     return next();
@@ -51,6 +53,7 @@ userSchema.pre('save', async function (next) {
   next();
 });
 
+// Method untuk mencocokkan password input dengan hash bcrypt di database
 userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };

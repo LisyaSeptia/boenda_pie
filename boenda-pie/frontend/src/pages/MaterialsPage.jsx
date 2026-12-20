@@ -1,3 +1,4 @@
+// Halaman Data Bahan & Kemasan (/materials): daftar, pencarian, tambah, edit, dan hapus bahan baku
 import React, { useEffect, useState, useRef } from 'react';
 import { materialService } from '../services/materialService';
 import LoadingSpinner from '../components/LoadingSpinner';

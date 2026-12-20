@@ -1,3 +1,4 @@
+// Uji Front End Admin 7: aktivitas stok, pencarian mutasi, modal penyesuaian stok manual, dan validasi kosong
 describe('ADMIN Front End — Log Aktivitas Stok & Stock Opname (/stock)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

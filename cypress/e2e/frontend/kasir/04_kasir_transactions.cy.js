@@ -1,3 +1,4 @@
+// Uji Front End Kasir 4: daftar riwayat transaksi dan modal rincian struk pembayaran
 describe('KASIR Front End — Riwayat Transaksi & Struk (/transactions)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

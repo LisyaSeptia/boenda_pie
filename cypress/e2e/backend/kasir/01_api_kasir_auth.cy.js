@@ -1,3 +1,4 @@
+// Uji Back End Kasir 1: login sukses sebagai KASIR dan verifikasi profil /api/auth/me
 describe('KASIR Back End — Autentikasi Kasir (/api/auth)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let kasirToken = '';

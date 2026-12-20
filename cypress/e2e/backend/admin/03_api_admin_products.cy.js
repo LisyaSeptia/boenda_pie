@@ -1,3 +1,4 @@
+// Uji Back End Admin 3: pengujian CRUD API Produk (GET, validasi 400, POST 201, PUT, DELETE, cek 404)
 describe('ADMIN Back End — CRUD API Produk (/api/products)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let adminToken = '';

@@ -1,3 +1,4 @@
+// Halaman Dashboard Kasir (/dashboard): ringkasan transaksi harian kasir dan pintasan ke POS
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { transactionService } from '../services/transactionService';

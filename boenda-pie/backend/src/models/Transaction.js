@@ -1,17 +1,18 @@
+// Model Transaction: menyimpan transaksi penjualan POS, daftar item, kemasan, pembayaran, dan kasir
 const mongoose = require('mongoose');
 
 const transactionSchema = new mongoose.Schema(
   {
-    invoiceNumber: {
+    invoiceNumber: { // Nomor invoice unik transaksi (format TRX-YYYYMMDD-XXXX)
       type: String,
       required: true,
       unique: true
     },
-    date: {
+    date: { // Tanggal dan waktu terjadinya transaksi
       type: Date,
       default: Date.now
     },
-    items: [
+    items: [ // Daftar produk yang dibeli dalam satu transaksi
       {
         productId: {
           type: mongoose.Schema.Types.ObjectId,
@@ -39,32 +40,32 @@ const transactionSchema = new mongoose.Schema(
         }
       }
     ],
-    totalAmount: {
+    totalAmount: { // Total akhir belanja (subtotal item + biaya kemasan)
       type: Number,
       required: true,
       min: 0
     },
-    payAmount: {
+    payAmount: { // Nominal uang yang dibayarkan pembeli
       type: Number,
       required: true,
       min: 0
     },
-    changeAmount: {
+    changeAmount: { // Nominal uang kembalian
       type: Number,
       required: true,
       min: 0
     },
-    paymentMethod: {
+    paymentMethod: { // Metode bayar: CASH, QRIS, atau TRANSFER
       type: String,
       enum: ['CASH', 'QRIS', 'TRANSFER'],
       default: 'CASH'
     },
-    status: {
+    status: { // Status transaksi: COMPLETED atau CANCELLED
       type: String,
       enum: ['COMPLETED', 'CANCELLED'],
       default: 'COMPLETED'
     },
-    cashierId: {
+    cashierId: { // Referensi ObjectId user kasir/admin yang melayani
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true
@@ -73,11 +74,11 @@ const transactionSchema = new mongoose.Schema(
       type: String,
       required: true
     },
-    packaging: {
+    packaging: { // Jenis kemasan yang dipilih (KERTAS atau KARDUS)
       type: String,
       default: 'KERTAS'
     },
-    packagingFee: {
+    packagingFee: { // Biaya tambahan kemasan (0 untuk Kertas)
       type: Number,
       default: 0
     },
@@ -85,7 +86,7 @@ const transactionSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
-    customerId: {
+    customerId: { // Referensi ObjectId pelanggan (null jika pembeli Umum)
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Customer',
       default: null

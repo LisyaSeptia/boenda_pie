@@ -1,3 +1,4 @@
+// Uji Back End Admin 1: login ADMIN, cek profil /api/auth/me, dan logout
 describe('ADMIN Back End — Autentikasi Admin (/api/auth)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let adminToken = '';

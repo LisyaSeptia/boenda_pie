@@ -1,3 +1,4 @@
+// Uji Back End Admin 5: manajemen user, tolak email typo/duplikat, validasi & ganti password, serta update profil
 describe('ADMIN Back End — Manajemen Pengguna, Validasi Email & Profil (/api/users, /api/auth)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let adminToken = '';

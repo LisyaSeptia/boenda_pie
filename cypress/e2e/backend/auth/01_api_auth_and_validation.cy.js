@@ -1,3 +1,4 @@
+// Uji Back End Auth: health check GET /, penolakan token kosong/palsu (401), dan validasi error login
 describe('AUTH Back End — Health Check, Validasi Token JWT & Login Error', () => {
   const ROOT_URL = 'http://localhost:5000/';
   const API_BASE = 'http://localhost:5000/api';

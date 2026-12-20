@@ -1,3 +1,4 @@
+// Komponen animasi pembuka (SplashScreen) saat website pertama kali dimuat (dilewati otomatis saat Cypress)
 import React, { useEffect, useState } from 'react';
 
 const SPLASH_PIES = [

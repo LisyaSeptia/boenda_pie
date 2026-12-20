@@ -1,3 +1,4 @@
+// Halaman Manajemen Pengguna (/users): CRUD akun Admin/Kasir dengan validasi format email real-time
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { userService } from '../services/userService';
 import { useAuth } from '../context/AuthContext';
@@ -512,7 +513,7 @@ const UsersPage = () => {
     }
   };
 
-  // Delete User
+  // Hapus Pengguna
   const handleDeleteUser = async () => {
     if (!deleteTarget) return;
 

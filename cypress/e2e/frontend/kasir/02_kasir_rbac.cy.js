@@ -1,3 +1,4 @@
+// Uji Front End Kasir 2: memverifikasi pembatasan 3 menu Sidebar KASIR dan blokir akses ke URL khusus Admin
 describe('KASIR Front End — Pembatasan Hak Akses Role Kasir (RBAC)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

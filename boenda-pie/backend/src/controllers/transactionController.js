@@ -1,3 +1,4 @@
+// Controller Transaksi POS: menangani checkout (potong stok otomatis), riwayat transaksi, detail, dan link WA (wa.me)
 const mongoose = require('mongoose');
 const Transaction = require('../models/Transaction');
 const Product = require('../models/Product');
@@ -5,10 +6,10 @@ const StockMovement = require('../models/StockMovement');
 const Customer = require('../models/Customer');
 const { successResponse, errorResponse } = require('../utils/responseHandler');
 
-// Helper to generate Invoice Number
+// Helper untuk membuat nomor invoice unik format TRX-YYYYMMDD-XXXX (4 digit acak)
 const generateInvoiceNumber = () => {
-  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const randomStr = Math.floor(1000 + Math.random() * 9000);
+  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, ''); // Ambil tanggal hari ini tanpa tanda '-'
+  const randomStr = Math.floor(1000 + Math.random() * 9000); // Buat angka acak 4 digit (1000-9999)
   return `TRX-${dateStr}-${randomStr}`;
 };
 
@@ -33,6 +34,7 @@ const createTransaction = async (req, res, next) => {
   try {
     const { items, payAmount, paymentMethod, packaging, packagingFee, notes, customerName, customerPhone, customerId } = req.body;
 
+    // Validasi 1: pastikan keranjang belanja ada, berupa array, dan tidak kosong
     if (!items || !Array.isArray(items) || items.length === 0) {
       if (useTransaction) {
         await session.abortTransaction();
@@ -42,6 +44,7 @@ const createTransaction = async (req, res, next) => {
     }
 
     const numPayAmount = Number(payAmount);
+    // Validasi 2: pastikan nominal pembayaran berupa angka valid dan > 0
     if (isNaN(numPayAmount) || numPayAmount <= 0) {
       if (useTransaction) {
         await session.abortTransaction();
@@ -59,6 +62,7 @@ const createTransaction = async (req, res, next) => {
       const { productId, quantity } = item;
       const numQty = Number(quantity);
 
+      // Validasi 3: pastikan ID produk ada dan jumlah beli > 0
       if (!productId || isNaN(numQty) || numQty <= 0) {
         if (useTransaction) {
           await session.abortTransaction();
@@ -71,6 +75,7 @@ const createTransaction = async (req, res, next) => {
         ? await Product.findById(productId).session(session)
         : await Product.findById(productId);
 
+      // Jika produk tidak ditemukan di database, batalkan transaksi (404)
       if (!product) {
         if (useTransaction) {
           await session.abortTransaction();
@@ -79,6 +84,7 @@ const createTransaction = async (req, res, next) => {
         return errorResponse(res, 404, `Produk dengan ID ${productId} tidak ditemukan`);
       }
 
+      // Jika stok produk kurang dari jumlah yang dibeli, tolak transaksi (400)
       if (product.stock < numQty) {
         if (useTransaction) {
           await session.abortTransaction();
@@ -91,6 +97,7 @@ const createTransaction = async (req, res, next) => {
         );
       }
 
+      // Hitung subtotal item (harga x qty) lalu tambahkan ke total belanja
       const subtotal = product.price * numQty;
       calculatedTotal += subtotal;
 
@@ -111,6 +118,7 @@ const createTransaction = async (req, res, next) => {
     const safePackagingFee = Number(packagingFee) || 0;
     calculatedTotal += safePackagingFee;
 
+    // Validasi 4: pastikan nominal pembayaran cukup untuk membayar total belanja
     if (numPayAmount < calculatedTotal) {
       if (useTransaction) {
         await session.abortTransaction();
@@ -123,10 +131,11 @@ const createTransaction = async (req, res, next) => {
       );
     }
 
+    // Hitung uang kembalian dan buat nomor invoice baru
     const changeAmount = numPayAmount - calculatedTotal;
     const invoiceNumber = generateInvoiceNumber();
 
-    // Handle Customer Data
+    // Pengelolaan data pelanggan (cari pelanggan lama atau buat pelanggan baru jika nama bukan Umum)
     let assignedCustomerId = null;
     let assignedCustomerName = (customerName && customerName.trim()) || 'Umum';
     let assignedCustomerPhone = (customerPhone && customerPhone.trim()) || '';
@@ -178,7 +187,7 @@ const createTransaction = async (req, res, next) => {
       }
     }
 
-    // 1. Simpan Transaksi
+    // Langkah 1: Simpan dokumen transaksi utama ke koleksi transactions
     const transaction = new Transaction({
       invoiceNumber,
       date: new Date(),
@@ -200,7 +209,7 @@ const createTransaction = async (req, res, next) => {
 
     await transaction.save(sessionOptions);
 
-    // 2. Kurangi stok produk & buat Stock Movement
+    // Langkah 2: Kurangi stok setiap produk yang terjual & catat riwayat SALE di StockMovement
     for (const item of productsToUpdate) {
       const { product, quantity: soldQty } = item;
       const stockBefore = product.stock;
@@ -230,6 +239,7 @@ const createTransaction = async (req, res, next) => {
       );
     }
 
+    // Jika semua langkah berhasil, simpan permanen (commit) transaksi database
     if (useTransaction) {
       await session.commitTransaction();
       session.endSession();
@@ -267,6 +277,7 @@ const getTransactions = async (req, res, next) => {
       ];
     }
 
+    // Filter transaksi berdasarkan rentang tanggal mulai (startDate) sampai akhir (endDate)
     if (startDate || endDate) {
       query.date = {};
       if (startDate) {
@@ -299,6 +310,7 @@ const getTransactionById = async (req, res, next) => {
       .populate('cashierId', 'name username role')
       .populate('customerId', 'name phone');
 
+    // Jika transaksi dengan ID tersebut tidak ditemukan, kembalikan 404
     if (!transaction) {
       return errorResponse(res, 404, 'Transaksi tidak ditemukan');
     }
@@ -316,11 +328,13 @@ const sendWhatsAppReceipt = async (req, res, next) => {
   try {
     const { phone, invoiceNumber, totalAmount } = req.body;
 
+    // Validasi wajib: nomor HP pelanggan harus disertakan
     if (!phone) {
       return errorResponse(res, 400, 'Nomor HP customer wajib disertakan');
     }
 
     let cleanPhone = String(phone).replace(/[^0-9]/g, '');
+    // Ubah awalan '0' menjadi kode negara Indonesia '62'
     if (cleanPhone.startsWith('0')) {
       cleanPhone = '62' + cleanPhone.slice(1);
     }

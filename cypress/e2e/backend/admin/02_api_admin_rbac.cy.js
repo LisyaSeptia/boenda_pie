@@ -1,3 +1,4 @@
+// Uji Back End Admin 2: memastikan token ADMIN mendapat 200 OK di seluruh endpoint manajemen
 describe('ADMIN Back End — Hak Akses Penuh Role Admin (RBAC 200 OK)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let adminToken = '';

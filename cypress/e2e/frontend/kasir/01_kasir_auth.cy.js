@@ -1,3 +1,4 @@
+// Uji Front End Kasir 1: alur login sukses dan logout akun KASIR
 describe('KASIR Front End — Autentikasi (Login & Logout Kasir)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

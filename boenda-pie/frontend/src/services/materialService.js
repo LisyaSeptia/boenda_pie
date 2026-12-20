@@ -1,3 +1,4 @@
+// Service API Bahan Baku: menghubungkan Front End ke endpoint /api/materials (CRUD bahan & kemasan)
 import api from './api';
 
 export const materialService = {

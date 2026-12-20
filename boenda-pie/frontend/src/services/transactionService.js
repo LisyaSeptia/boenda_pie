@@ -1,3 +1,4 @@
+// Service API Transaksi: menghubungkan Front End ke endpoint /api/transactions (checkout, riwayat, detail)
 import api from './api';
 
 export const transactionService = {

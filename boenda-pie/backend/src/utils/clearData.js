@@ -1,3 +1,4 @@
+// Skrip utilitas untuk menghapus seluruh data koleksi di MongoDB saat reset development
 const dotenv = require('dotenv');
 const path = require('path');
 dotenv.config({ path: path.join(__dirname, '../../.env') });

@@ -1,3 +1,4 @@
+// Helper untuk menyeragamkan format respon JSON sukses ({ success: true, message, data })
 const successResponse = (res, statusCode, message, data = null) => {
   const response = {
     success: true,
@@ -9,6 +10,7 @@ const successResponse = (res, statusCode, message, data = null) => {
   return res.status(statusCode).json(response);
 };
 
+// Helper untuk menyeragamkan format respon JSON gagal/error ({ success: false, message, errors })
 const errorResponse = (res, statusCode, message, errors = null) => {
   const response = {
     success: false,

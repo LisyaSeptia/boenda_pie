@@ -1,3 +1,4 @@
+// Custom commands Cypress: helper login UI/API (loginUI, loginFast, apiLogin), buat data uji sementara, dan auto-cleanup
 // Custom command: Login melalui form UI
 Cypress.Commands.add('loginUI', (username, password) => {
   cy.visit('/login');

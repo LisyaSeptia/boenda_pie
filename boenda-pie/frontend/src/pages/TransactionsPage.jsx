@@ -1,3 +1,4 @@
+// Halaman Riwayat Transaksi (/transactions): daftar transaksi, pencarian invoice, dan modal struk
 import React, { useEffect, useState } from 'react';
 import { transactionService } from '../services/transactionService';
 import LoadingSpinner from '../components/LoadingSpinner';

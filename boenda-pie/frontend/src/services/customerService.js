@@ -1,3 +1,4 @@
+// Service API Pelanggan: menghubungkan Front End ke endpoint /api/customers
 import api from './api';
 
 export const customerService = {

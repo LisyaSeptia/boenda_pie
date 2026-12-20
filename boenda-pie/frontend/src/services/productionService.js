@@ -1,3 +1,4 @@
+// Service API Produksi: menghubungkan Front End ke endpoint /api/productions (catat, detail, rollback BOM)
 import api from './api';
 
 export const productionService = {

@@ -1,3 +1,4 @@
+// Uji Back End Admin 4: pengujian CRUD API Bahan Baku (GET, validasi 400/duplikat, POST 201, PUT, DELETE)
 describe('ADMIN Back End — CRUD API Bahan Baku & Kemasan (/api/materials)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let adminToken = '';

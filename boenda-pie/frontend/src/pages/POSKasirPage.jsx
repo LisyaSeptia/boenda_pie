@@ -1,3 +1,4 @@
+// Halaman Kasir POS (/pos): katalog menu, filter, keranjang belanja, kemasan, pembayaran, dan struk
 import React, { useEffect, useRef, useState } from 'react';
 import { productService } from '../services/productService';
 import { transactionService } from '../services/transactionService';
@@ -269,7 +270,7 @@ const POSKasirPage = () => {
     }
   };
 
-  // Filter products by category for grouped view
+  // Saring produk berdasarkan kategori untuk tampilan berkelompok
   const foodProducts = products.filter(
     (p) => (p.category || '').toLowerCase() === 'food' || (p.category || '').toLowerCase() === 'makanan'
   );

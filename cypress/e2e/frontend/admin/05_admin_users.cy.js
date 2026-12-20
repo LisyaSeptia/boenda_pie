@@ -1,3 +1,4 @@
+// Uji Front End Admin 5: manajemen pengguna, validasi email (tanpa @ dan typo @gmail.co), tambah/hapus user, dan modal ganti password
 describe('ADMIN Front End — Manajemen Pengguna & Validasi Email (/users)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

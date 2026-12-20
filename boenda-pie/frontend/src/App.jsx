@@ -1,3 +1,4 @@
+// Komponen utama aplikasi: mengatur seluruh rute halaman (React Router), SplashScreen, dan proteksi role (ADMIN/KASIR)
 import React, { useState, useCallback } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';

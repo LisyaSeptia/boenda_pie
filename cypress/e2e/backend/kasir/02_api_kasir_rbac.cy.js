@@ -1,3 +1,4 @@
+// Uji Back End Kasir 2: hak baca katalog (200) dan penolakan akses endpoint Admin (403 Forbidden)
 describe('KASIR Back End — Hak Baca Katalog & Penolakan RBAC (403)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let kasirToken = '';

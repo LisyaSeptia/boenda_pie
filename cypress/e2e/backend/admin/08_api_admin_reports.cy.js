@@ -1,3 +1,4 @@
+// Uji Back End Admin 8: laporan penjualan dengan filter period today, week, month, dan rentang tanggal kustom
 describe('ADMIN Back End — Laporan Penjualan (/api/reports/sales)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let adminToken = '';

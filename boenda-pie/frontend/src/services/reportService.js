@@ -1,3 +1,4 @@
+// Service API Laporan: menghubungkan Front End ke endpoint /api/reports (dashboard & laporan penjualan)
 import api from './api';
 
 export const reportService = {

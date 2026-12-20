@@ -1,3 +1,4 @@
+// Komponen modal struk pembayaran: menampilkan rincian transaksi beserta tombol Cetak, Simpan, dan Kirim WA
 import React from 'react';
 import Modal from './Modal';
 import { Printer, ShoppingBag, ImageDown, MessageCircle } from 'lucide-react';

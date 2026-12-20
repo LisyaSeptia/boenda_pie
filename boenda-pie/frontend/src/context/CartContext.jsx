@@ -1,13 +1,15 @@
 import React, { createContext, useContext, useState } from 'react';
 
+// Context global untuk mengelola keranjang belanja pada halaman Kasir POS
 const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
-  const [cartItems, setCartItems] = useState([]);
-  const [paymentMethod, setPaymentMethod] = useState('CASH');
-  const [payAmount, setPayAmount] = useState('');
-  const [selectedPackaging, setSelectedPackaging] = useState('Kertas (Gratis)');
+  const [cartItems, setCartItems] = useState([]); // Daftar produk di keranjang
+  const [paymentMethod, setPaymentMethod] = useState('CASH'); // Metode pembayaran (CASH/QRIS/TRANSFER)
+  const [payAmount, setPayAmount] = useState(''); // Nominal uang bayar
+  const [selectedPackaging, setSelectedPackaging] = useState('Kertas (Gratis)'); // Pilihan kemasan
 
+  // Menambahkan produk ke keranjang (memvalidasi agar tidak melebihi stok tersedia)
   const addToCart = (product) => {
     if (product.stock <= 0) return;
 
@@ -38,6 +40,7 @@ export const CartProvider = ({ children }) => {
     });
   };
 
+  // Mengubah jumlah beli item di keranjang (otomatis hapus jika <= 0, dibatasi maxStock)
   const updateQuantity = (productId, newQty) => {
     if (newQty <= 0) {
       removeFromCart(productId);
@@ -59,16 +62,19 @@ export const CartProvider = ({ children }) => {
     );
   };
 
+  // Menghapus satu item dari keranjang
   const removeFromCart = (productId) => {
     setCartItems((prevItems) => prevItems.filter((item) => item._id !== productId));
   };
 
+  // Mengosongkan seluruh keranjang setelah checkout berhasil atau dibatalkan
   const clearCart = () => {
     setCartItems([]);
     setPayAmount('');
     setPaymentMethod('CASH');
   };
 
+  // Menghitung total harga belanja dan total jumlah item di keranjang
   const totalAmount = cartItems.reduce((acc, item) => acc + item.subtotal, 0);
   const totalItemsCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 

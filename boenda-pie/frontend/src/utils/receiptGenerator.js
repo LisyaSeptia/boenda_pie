@@ -1,3 +1,4 @@
+// Utilitas penyusunan teks struk pembayaran untuk kebutuhan cetak dan pesan WhatsApp
 import { formatRupiah, formatDate } from './formatters';
 
 /**

@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 
+// Membuat token JWT (JSON Web Token) berisi informasi dasar user, berlaku 1 hari
 const generateToken = (user) => {
   return jwt.sign(
     {

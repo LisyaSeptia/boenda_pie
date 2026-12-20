@@ -1,3 +1,4 @@
+// Halaman Profil Akun (/profile): pembaruan data profil dan ganti password akun yang sedang login
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/authService';

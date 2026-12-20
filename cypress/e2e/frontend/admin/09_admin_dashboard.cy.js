@@ -1,3 +1,4 @@
+// Uji Front End Admin 9: tampilan dashboard analitik ADMIN dan pintasan Buka POS Kasir
 describe('ADMIN Front End — Dashboard Analitik Admin (/dashboard)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

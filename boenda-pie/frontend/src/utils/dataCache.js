@@ -1,4 +1,4 @@
-// In-memory data cache to enable instant tab/page switching without loading spinners
+// Utilitas cache data ringan di memori agar perpindahan antar halaman lebih cepat
 const cache = new Map();
 
 export const getCachedData = (key) => cache.get(key) || null;

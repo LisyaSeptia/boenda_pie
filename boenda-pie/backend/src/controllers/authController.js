@@ -1,8 +1,9 @@
+// Controller Autentikasi: menangani login (JWT), logout, cek profil (/me), update profil, dan ganti password
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
 const { successResponse, errorResponse } = require('../utils/responseHandler');
 
-// @desc    Auth user & get token
+// @desc    Autentikasi user & dapatkan token JWT
 // @route   POST /api/auth/login
 // @access  Public
 const login = async (req, res, next) => {
@@ -97,7 +98,7 @@ const logout = async (req, res) => {
   return successResponse(res, 200, 'Logout berhasil');
 };
 
-// @desc    Get current user profile
+// @desc    Ambil profil user yang sedang login
 // @route   GET /api/auth/me
 // @access  Private
 const getMe = async (req, res) => {
@@ -112,7 +113,7 @@ const getMe = async (req, res) => {
   });
 };
 
-// @desc    Update user profile name (email & username terkunci permanen untuk login)
+// @desc    Perbarui nama profil user (email & username terkunci permanen untuk login)
 // @route   PUT /api/auth/profile
 // @access  Private
 const updateProfile = async (req, res, next) => {

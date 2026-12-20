@@ -1,3 +1,4 @@
+// Komponen notifikasi singkat (toast) untuk menampilkan pesan sukses atau error kepada pengguna
 import React, { useEffect } from 'react';
 import { CheckCircle2, AlertCircle, X, Info } from 'lucide-react';
 

@@ -1,3 +1,4 @@
+// Uji Back End Kasir 4: validasi checkout (400), checkout sukses (201) + potong stok otomatis, riwayat, dan send-wa
 describe('KASIR Back End — Transaksi POS & Struk WhatsApp (/api/transactions)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let adminToken = '';

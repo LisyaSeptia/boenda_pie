@@ -1,3 +1,4 @@
+// Layout khusus halaman autentikasi (Login) tanpa Sidebar dan Navbar utama
 import React from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

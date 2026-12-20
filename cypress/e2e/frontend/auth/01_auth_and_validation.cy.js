@@ -1,3 +1,4 @@
+// Uji Front End Auth 1: validasi tampilan form login, input kosong, kredensial salah, dan toggle password
 describe('AUTH Front End — Validasi Form Login & Interaksi UI', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

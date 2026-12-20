@@ -1,3 +1,4 @@
+// Halaman Laporan Penjualan (/reports): filter periode/tanggal, kartu metrik, dan ekspor Excel/PDF
 import React, { useEffect, useState } from 'react';
 import { reportService } from '../services/reportService';
 import LoadingSpinner from '../components/LoadingSpinner';

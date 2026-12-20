@@ -1,9 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authService } from '../services/authService';
 
+// Context global untuk menyimpan status autentikasi user (login, logout, role, dan token JWT)
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
+  // Ambil data user & token dari localStorage agar sesi tetap aktif saat halaman di-refresh
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('user');
     return savedUser ? JSON.parse(savedUser) : null;
@@ -11,6 +13,7 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem('token') || null);
   const [loading, setLoading] = useState(true);
 
+  // Verifikasi ulang keabsahan token ke endpoint /api/auth/me setiap kali token berubah
   useEffect(() => {
     const verifyUser = async () => {
       if (token) {
@@ -31,6 +34,7 @@ export const AuthProvider = ({ children }) => {
     verifyUser();
   }, [token]);
 
+  // Fungsi login: panggil API login, simpan token & data user ke state dan localStorage
   const login = async (credentials) => {
     const res = await authService.login(credentials);
     if (res.success && res.data) {
@@ -44,6 +48,7 @@ export const AuthProvider = ({ children }) => {
     throw new Error(res.message || 'Login gagal');
   };
 
+  // Fungsi logout: bersihkan token dan data user dari localStorage serta state
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -51,6 +56,7 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  // Memperbarui data profil user di state dan localStorage setelah edit profil
   const updateUserData = (newUserData) => {
     setUser((prev) => {
       const updated = { ...prev, ...newUserData };
@@ -81,6 +87,7 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
+// Custom hook untuk mengakses AuthContext dari komponen mana saja
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {

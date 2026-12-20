@@ -1,3 +1,4 @@
+// Controller Stok: menangani riwayat mutasi stok, ringkasan stok menipis, dan penyesuaian stok manual (IN/OUT/SET)
 const StockMovement = require('../models/StockMovement');
 const Product = require('../models/Product');
 const Material = require('../models/Material');

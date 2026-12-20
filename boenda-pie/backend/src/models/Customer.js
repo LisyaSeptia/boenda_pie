@@ -1,26 +1,27 @@
+// Model Customer: menyimpan data pelanggan/member beserta riwayat jumlah pesanan dan total belanja
 const mongoose = require('mongoose');
 
 const customerSchema = new mongoose.Schema(
   {
-    name: {
+    name: { // Nama pelanggan/pembeli
       type: String,
       required: [true, 'Nama pelanggan wajib diisi'],
       trim: true
     },
-    phone: {
+    phone: { // Nomor HP/WhatsApp pelanggan (opsional)
       type: String,
       trim: true,
       default: ''
     },
-    totalOrders: {
+    totalOrders: { // Total berapa kali pelanggan melakukan transaksi
       type: Number,
       default: 0
     },
-    totalSpent: {
+    totalSpent: { // Akumulasi total nominal belanja pelanggan
       type: Number,
       default: 0
     },
-    lastOrderAt: {
+    lastOrderAt: { // Waktu transaksi terakhir pelanggan
       type: Date,
       default: Date.now
     }

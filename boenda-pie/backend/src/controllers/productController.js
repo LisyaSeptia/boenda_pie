@@ -1,8 +1,9 @@
+// Controller Produk: menangani CRUD katalog produk, filter/pencarian, dan pencatatan mutasi stok awal
 const Product = require('../models/Product');
 const StockMovement = require('../models/StockMovement');
 const { successResponse, errorResponse } = require('../utils/responseHandler');
 
-// @desc    Get all products
+// @desc    Ambil semua data produk
 // @route   GET /api/products
 // @access  Private
 const getProducts = async (req, res, next) => {
@@ -42,7 +43,7 @@ const getProducts = async (req, res, next) => {
   }
 };
 
-// @desc    Get single product by ID
+// @desc    Ambil detail satu produk berdasarkan ID
 // @route   GET /api/products/:id
 // @access  Private
 const getProductById = async (req, res, next) => {
@@ -57,7 +58,7 @@ const getProductById = async (req, res, next) => {
   }
 };
 
-// @desc    Create new product
+// @desc    Tambah produk baru
 // @route   POST /api/products
 // @access  Private/Admin
   const createProduct = async (req, res, next) => {
@@ -123,7 +124,7 @@ const getProductById = async (req, res, next) => {
   }
 };
 
-// @desc    Update product
+// @desc    Perbarui data produk
 // @route   PUT /api/products/:id
 // @access  Private/Admin
 const updateProduct = async (req, res, next) => {
@@ -178,7 +179,7 @@ const updateProduct = async (req, res, next) => {
   }
 };
 
-// @desc    Delete product
+// @desc    Hapus produk
 // @route   DELETE /api/products/:id
 // @access  Private/Admin
 const deleteProduct = async (req, res, next) => {

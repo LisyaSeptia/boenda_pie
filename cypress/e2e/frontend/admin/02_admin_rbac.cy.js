@@ -1,3 +1,4 @@
+// Uji Front End Admin 2: memverifikasi ADMIN melihat seluruh 9 menu Sidebar dan dapat membuka halaman khusus Admin
 describe('ADMIN Front End — Hak Akses Role Admin (RBAC 9 Menu)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

@@ -1,8 +1,10 @@
+// Atur DNS publik (Google & Cloudflare) agar koneksi SRV ke MongoDB Atlas lancar
 const dns = require('dns');
 try {
   dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
 } catch (e) {}
 
+// Muat variabel lingkungan dari file .env (PORT, MONGO_URI, JWT_SECRET, dll.)
 const dotenv = require('dotenv');
 dotenv.config();
 
@@ -12,7 +14,7 @@ const mongoose = require('mongoose');
 const { connectDB, getDbError } = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
 
-// Import Routes
+// Import seluruh file route API per modul
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
 const materialRoutes = require('./routes/materialRoutes');
@@ -23,18 +25,19 @@ const reportRoutes = require('./routes/reportRoutes');
 const userRoutes = require('./routes/userRoutes');
 const customerRoutes = require('./routes/customerRoutes');
 
+// Fungsi untuk mengisi data awal otomatis jika database masih kosong
 const { autoSeedIfEmpty } = require('./utils/seedData');
 
 const app = express();
 
-// Middleware
-app.use(cors());
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Middleware global Express
+app.use(cors()); // Izinkan request lintas origin dari Front End (port 5173)
+app.use(express.json({ limit: '10mb' })); // Baca body JSON (limit 10MB untuk upload gambar base64)
+app.use(express.urlencoded({ extended: true, limit: '10mb' })); // Baca data form-urlencoded
 const path = require('path');
-app.use('/receipts', express.static(path.join(__dirname, '../public/receipts')));
+app.use('/receipts', express.static(path.join(__dirname, '../public/receipts'))); // Sajikan file struk statis
 
-// Root Health Check Route
+// Route health check di root URL (/) untuk mengecek status server & database
 app.get('/', (req, res) => {
   res.json({
     success: true,
@@ -45,7 +48,7 @@ app.get('/', (req, res) => {
   });
 });
 
-// Middleware: Check Database Connectivity for all /api calls
+// Middleware: Pastikan database sudah terhubung sebelum memproses semua request /api
 app.use('/api', (req, res, next) => {
   if (mongoose.connection.readyState !== 1) {
     const errorDetail = getDbError ? getDbError() : null;
@@ -65,7 +68,7 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-// Register API Routes
+// Daftarkan seluruh grup route API berdasarkan modul
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/materials', materialRoutes);
@@ -76,13 +79,15 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/customers', customerRoutes);
 
-// Centralized Error Handler
+// Middleware penangkap error terpusat (wajib diletakkan paling akhir)
 app.use(errorHandler);
 
+// Port server (ambil dari .env, default 5000)
 const PORT = process.env.PORT || 5000;
 
+// Fungsi utama untuk menyalakan server lalu menghubungkan ke MongoDB
 const startServer = async () => {
-  // 1. Listen port 5000 immediately so frontend can connect
+  // 1. Jalankan HTTP server di port 5000 terlebih dahulu agar Front End bisa langsung terhubung
   app.listen(PORT, () => {
     console.log(`==================================================`);
     console.log(`  Boenda Pie Server running on http://localhost:${PORT}`);
@@ -90,7 +95,7 @@ const startServer = async () => {
     console.log(`==================================================`);
   });
 
-  // 2. Connect to database
+  // 2. Hubungkan ke MongoDB Atlas dan jalankan auto-seed jika koleksi masih kosong
   try {
     await connectDB();
     if (mongoose.connection.readyState === 1) {

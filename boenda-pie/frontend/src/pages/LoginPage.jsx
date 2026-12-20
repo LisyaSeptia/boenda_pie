@@ -1,3 +1,4 @@
+// Halaman Login (/login): form masuk username/email & password, validasi input, dan toggle lihat password
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

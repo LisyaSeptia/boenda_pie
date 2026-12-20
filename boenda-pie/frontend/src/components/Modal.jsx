@@ -1,7 +1,8 @@
+// Komponen dialog modal reusable untuk form tambah/edit dan konfirmasi hapus/keluar
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
-// Theme presets for Modal and X close button — matches module theme
+// Pilihan tema warna untuk Modal dan tombol tutup X sesuai tema modul
 const MODAL_THEMES = {
   yellow: {
     cardBorder: '#f5d96b',

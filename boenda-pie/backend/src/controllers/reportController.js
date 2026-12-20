@@ -1,10 +1,11 @@
+// Controller Laporan: menangani agregasi metrik dashboard analitik dan laporan penjualan per periode/tanggal
 const Transaction = require('../models/Transaction');
 const Product = require('../models/Product');
 const Material = require('../models/Material');
 const Production = require('../models/Production');
 const { successResponse, errorResponse } = require('../utils/responseHandler');
 
-// @desc    Get Admin Dashboard metrics
+// @desc    Ambil metrik ringkasan Dashboard Admin
 // @route   GET /api/reports/dashboard
 // @access  Private/Admin
 const getDashboardData = async (req, res, next) => {
@@ -62,7 +63,7 @@ const getDashboardData = async (req, res, next) => {
   }
 };
 
-// @desc    Get Sales Report by period
+// @desc    Ambil Laporan Penjualan berdasarkan periode
 // @route   GET /api/reports/sales
 // @access  Private/Admin
 const getSalesReport = async (req, res, next) => {

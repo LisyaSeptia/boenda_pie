@@ -1,3 +1,4 @@
+// Halaman Aktivitas Stok (/stock): log mutasi stok dan modal penyesuaian stok manual (IN/OUT/SET)
 import React, { useEffect, useState, useRef } from 'react';
 import { stockService } from '../services/stockService';
 import { productService } from '../services/productService';

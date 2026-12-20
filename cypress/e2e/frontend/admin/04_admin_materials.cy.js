@@ -1,3 +1,4 @@
+// Uji Front End Admin 4: tampilan, modal tambah, dan pencarian bahan baku & kemasan
 describe('ADMIN Front End — Manajemen Bahan Baku & Kemasan (/materials)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

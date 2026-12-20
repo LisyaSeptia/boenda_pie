@@ -1,3 +1,4 @@
+// Uji Back End Admin 9: metrik inventaris/penjualan, daftar stok menipis, dan 5 transaksi terbaru di dashboard
 describe('ADMIN Back End — Dashboard Analytics (/api/reports/dashboard)', () => {
   const API_BASE = 'http://localhost:5000/api';
   let adminToken = '';

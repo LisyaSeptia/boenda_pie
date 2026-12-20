@@ -1,3 +1,4 @@
+// Uji Front End Admin 3: katalog produk, pencarian, kode otomatis, validasi, tambah produk + foto, dan hapus
 describe('ADMIN Front End — Manajemen Data Produk (/products)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();

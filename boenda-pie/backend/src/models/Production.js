@@ -1,27 +1,28 @@
+// Model Production: menyimpan riwayat pencatatan produksi (BOM) dari bahan baku menjadi produk jadi
 const mongoose = require('mongoose');
 
 const productionSchema = new mongoose.Schema(
   {
-    productionNumber: {
+    productionNumber: { // Nomor unik pencatatan produksi
       type: String,
       required: true,
       unique: true
     },
-    date: {
+    date: { // Tanggal proses produksi dilakukan
       type: Date,
       default: Date.now
     },
-    productId: {
+    productId: { // Referensi produk jadi yang dihasilkan
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Product',
       required: [true, 'Produk wajib dipilih']
     },
-    quantity: {
+    quantity: { // Jumlah unit produk yang dihasilkan (minimal 1)
       type: Number,
       required: [true, 'Jumlah produksi wajib diisi'],
       min: [1, 'Jumlah produksi minimal 1']
     },
-    materialsUsed: [
+    materialsUsed: [ // Daftar komposisi bahan baku yang dipakai (BOM)
       {
         materialId: {
           type: mongoose.Schema.Types.ObjectId,
@@ -43,11 +44,11 @@ const productionSchema = new mongoose.Schema(
         }
       }
     ],
-    notes: {
+    notes: { // Catatan tambahan produksi (opsional)
       type: String,
       default: ''
     },
-    userId: {
+    userId: { // Referensi Admin yang mencatat produksi
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true

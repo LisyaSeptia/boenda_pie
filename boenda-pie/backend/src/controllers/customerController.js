@@ -1,7 +1,8 @@
+// Controller Pelanggan: menangani pencarian pelanggan dan pembuatan/pembaruan data pelanggan saat checkout
 const Customer = require('../models/Customer');
 const { successResponse, errorResponse } = require('../utils/responseHandler');
 
-// @desc    Get all customers or search
+// @desc    Ambil semua data pelanggan atau cari berdasarkan nama/no HP
 // @route   GET /api/customers
 // @access  Private
 const getCustomers = async (req, res, next) => {
@@ -27,7 +28,7 @@ const getCustomers = async (req, res, next) => {
   }
 };
 
-// @desc    Create new customer or get existing
+// @desc    Buat pelanggan baru atau ambil data pelanggan yang sudah ada
 // @route   POST /api/customers
 // @access  Private
 const createOrGetCustomer = async (req, res, next) => {
@@ -41,13 +42,13 @@ const createOrGetCustomer = async (req, res, next) => {
     const trimmedName = name.trim();
     const trimmedPhone = phone ? phone.trim() : '';
 
-    // Check if customer with same phone (if provided) exists
+    // Cek apakah pelanggan dengan nomor HP yang sama sudah terdaftar
     let customer = null;
     if (trimmedPhone) {
       customer = await Customer.findOne({ phone: trimmedPhone });
     }
 
-    // If still not found, check by exact name (case-insensitive)
+    // Jika belum ditemukan, cek berdasarkan nama yang sama persis (tidak case-sensitive)
     if (!customer) {
       customer = await Customer.findOne({
         name: { $regex: `^${trimmedName}$`, $options: 'i' }
@@ -55,7 +56,7 @@ const createOrGetCustomer = async (req, res, next) => {
     }
 
     if (customer) {
-      // Update phone if not set or provided
+      // Perbarui nomor HP jika belum tersimpan atau ada nomor baru
       if (trimmedPhone && customer.phone !== trimmedPhone) {
         customer.phone = trimmedPhone;
         await customer.save();
@@ -63,7 +64,7 @@ const createOrGetCustomer = async (req, res, next) => {
       return successResponse(res, 200, 'Data pelanggan ditemukan', customer);
     }
 
-    // Create new customer
+    // Buat data pelanggan baru
     customer = await Customer.create({
       name: trimmedName,
       phone: trimmedPhone

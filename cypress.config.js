@@ -1,3 +1,4 @@
+// Konfigurasi utama Cypress: mengatur baseUrl, timeout, dan task cleanupApiTestData untuk membersihkan database MongoDB Atlas
 const { defineConfig } = require("cypress");
 const path = require("path");
 const mongoose = require("./boenda-pie/backend/node_modules/mongoose");

@@ -1,8 +1,9 @@
+// Controller Bahan Baku: menangani CRUD bahan baku & kemasan, filter/pencarian, dan validasi kode unik
 const Material = require('../models/Material');
 const StockMovement = require('../models/StockMovement');
 const { successResponse, errorResponse } = require('../utils/responseHandler');
 
-// @desc    Get all materials
+// @desc    Ambil semua data bahan baku & kemasan
 // @route   GET /api/materials
 // @access  Private
 const getMaterials = async (req, res, next) => {
@@ -25,7 +26,7 @@ const getMaterials = async (req, res, next) => {
   }
 };
 
-// @desc    Get single material by ID
+// @desc    Ambil detail satu bahan baku berdasarkan ID
 // @route   GET /api/materials/:id
 // @access  Private
 const getMaterialById = async (req, res, next) => {
@@ -40,7 +41,7 @@ const getMaterialById = async (req, res, next) => {
   }
 };
 
-// @desc    Create new material
+// @desc    Tambah bahan baku baru
 // @route   POST /api/materials
 // @access  Private/Admin
 const createMaterial = async (req, res, next) => {
@@ -93,7 +94,7 @@ const createMaterial = async (req, res, next) => {
   }
 };
 
-// @desc    Update material
+// @desc    Perbarui data bahan baku
 // @route   PUT /api/materials/:id
 // @access  Private/Admin
 const updateMaterial = async (req, res, next) => {
@@ -142,7 +143,7 @@ const updateMaterial = async (req, res, next) => {
   }
 };
 
-// @desc    Delete material
+// @desc    Hapus bahan baku
 // @route   DELETE /api/materials/:id
 // @access  Private/Admin
 const deleteMaterial = async (req, res, next) => {

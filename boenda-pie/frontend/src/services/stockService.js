@@ -1,3 +1,4 @@
+// Service API Stok: menghubungkan Front End ke endpoint /api/stock (mutasi, ringkasan, adjustment)
 import api from './api';
 
 export const stockService = {

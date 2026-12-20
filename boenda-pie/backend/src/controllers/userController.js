@@ -1,3 +1,4 @@
+// Controller Manajemen User: menangani CRUD akun Admin/Kasir serta validasi ketat format email & duplikasi
 const User = require('../models/User');
 const { successResponse, errorResponse } = require('../utils/responseHandler');
 

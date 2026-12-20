@@ -1,3 +1,4 @@
+// Komponen indikator loading (spinner) saat data sedang dimuat dari server
 import React, { useState, useEffect } from 'react';
 
 const LoadingSpinner = ({ text = 'Memuat data...', fullPage = false, delay = 400 }) => {

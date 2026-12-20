@@ -1,3 +1,4 @@
+// Uji Front End Kasir 5: tampilan dashboard operasional KASIR dan pintasan Buka Aplikasi POS
 describe('KASIR Front End — Dashboard Operasional Kasir (/dashboard)', () => {
   beforeEach(() => {
     cy.clearLocalStorage();
